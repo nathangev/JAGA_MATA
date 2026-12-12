@@ -4,13 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.jagamata.app.R
 import com.jagamata.app.ui.components.StatusPill
-import com.jagamata.app.ui.theme.Ink
 import com.jagamata.app.ui.theme.Mint
 
 /**
@@ -29,7 +29,7 @@ fun SafeBanner() {
         StatusPill(
             text = stringResource(R.string.banner_safe),
             containerColor = Mint,
-            textColor = Ink,
+            textColor = MaterialTheme.colorScheme.onSecondary,
         )
     }
 }

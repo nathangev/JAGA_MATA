@@ -8,7 +8,6 @@ import org.tensorflow.lite.Interpreter
 import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
 
 /**
@@ -29,6 +28,7 @@ import java.nio.channels.FileChannel
 class ModelPitchBackend(
     private val context: Context,
     private val modelAsset: String = MODEL_ASSET,
+    private val fallback: PitchBackend = LandmarkPitchBackend(),
 ) : PitchBackend {
     private val lock = Any()
     private var interpreter: Interpreter? = null
@@ -40,17 +40,24 @@ class ModelPitchBackend(
         landmarks: List<LandmarkPoint>,
         faceCrop: Bitmap?,
     ): Float? {
-        if (faceCrop == null) return null
-        val interp = ensureInterpreter() ?: return null
+        if (faceCrop == null) {
+            // Tanpa crop model tidak bisa jalan - geometri landmark tetap bisa (M6).
+            return fallback.pitchDeg(landmarks, faceCrop)
+        }
+        val interp = ensureInterpreter()
+        if (interp == null) {
+            // M6: model gagal dimuat -> fallback LandmarkPitchBackend, bukan null permanen.
+            return fallback.pitchDeg(landmarks, faceCrop)
+        }
         return try {
             synchronized(lock) {
                 val input = preprocess(faceCrop) ?: return null
-                val output = FloatArray(3)
+                val output = Array(1) { FloatArray(3) }
                 interp.run(input, output)
-                val pitch = output[0]
-                val yaw = output[1]
+                val pitch = output[0][0]
+                val yaw = output[0][1]
                 if (abs(yaw) >= YAW_GUARDRAIL_DEG) {
-                    // Kepala menoleh jauh dari layar — pitch tidak dipercaya.
+                    // Kepala menoleh jauh dari layar - pitch tidak dipercaya.
                     null
                 } else {
                     // Konversi tanda ke konvensi JagaMata (positif = menunduk).
@@ -59,7 +66,8 @@ class ModelPitchBackend(
             }
         } catch (t: Throwable) {
             Log.w(TAG, "Inferensi pitch gagal: ${t.message}")
-            null
+            // M6: kegagalan inferensi -> fallback landmark, jangan null permanen.
+            fallback.pitchDeg(landmarks, faceCrop)
         }
     }
 
@@ -122,7 +130,8 @@ class ModelPitchBackend(
         return buffer
     }
 
-    fun close() {
+    /** Lepaskan interpreter TFLite (M6: cegah kebocoran native per sesi). Idempoten. */
+    override fun close() {
         synchronized(lock) {
             interpreter?.close()
             interpreter = null
@@ -150,14 +159,25 @@ class ModelPitchBackend(
         private fun loadModelFile(
             context: Context,
             assetName: String,
-        ): MappedByteBuffer {
-            context.assets.open(assetName).use { input ->
-                val channel = (input as FileInputStream).channel
-                return channel.map(
+        ): ByteBuffer {
+            return try {
+                val fileDescriptor = context.assets.openFd(assetName)
+                val inputStream = FileInputStream(fileDescriptor.fileDescriptor)
+                val fileChannel = inputStream.channel
+                fileChannel.map(
                     FileChannel.MapMode.READ_ONLY,
-                    0,
-                    channel.size(),
+                    fileDescriptor.startOffset,
+                    fileDescriptor.declaredLength,
                 )
+            } catch (_: Throwable) {
+                // Fallback direct buffer untuk lingkungan JVM / Robolectric
+                context.assets.open(assetName).use { input ->
+                    val bytes = input.readBytes()
+                    val direct = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
+                    direct.put(bytes)
+                    direct.rewind()
+                    direct
+                }
             }
         }
 
@@ -181,7 +201,15 @@ class ModelPitchBackend(
             }
         }
 
-        /** Skala landmark ternormalisasi [0,1] ke koordinat piksel frame. */
+        /**
+         * Skala landmark ternormalisasi [0,1] ke koordinat piksel frame.
+         *
+         * D17: kotak TIDAK di-clamp ke tepi frame. Tinggi/lebar wajah harus
+         * tetap utuh untuk estimasi jarak walau wajah sebagian keluar frame —
+         * clamp memangkas sisi yang keluar sehingga tinggi mengecil dan jarak
+         * terbaca terlalu jauh. Clamping hanya dilakukan [cropFace] saat
+         * memotong bitmap (di luar frame tidak punya piksel).
+         */
         fun toPixelBox(
             points: List<LandmarkPoint>,
             frameWidth: Int,
@@ -199,10 +227,10 @@ class ModelPitchBackend(
                 if (p.y > maxY) maxY = p.y
             }
             return Rect(
-                (minX * frameWidth).toInt().coerceIn(0, frameWidth),
-                (minY * frameHeight).toInt().coerceIn(0, frameHeight),
-                (maxX * frameWidth).toInt().coerceIn(0, frameWidth),
-                (maxY * frameHeight).toInt().coerceIn(0, frameHeight),
+                (minX * frameWidth).toInt(),
+                (minY * frameHeight).toInt(),
+                (maxX * frameWidth).toInt(),
+                (maxY * frameHeight).toInt(),
             )
         }
     }

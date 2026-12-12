@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:background="@color/overlay_warning_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp">
+
+    <ImageView
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:contentDescription="@string/app_name"
+        android:src="@drawable/ic_launcher_foreground" />
+
+    <!-- Teks diisi OverlayService dari penyebab risiko (RiskReason) + ambang
+         jarak aktif (poin #1) — jangan hardcoded di sini. -->
+    <TextView
+        android:id="@+id/warning_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="12dp"
+        android:textColor="@color/overlay_warning_text"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        tools:text="Waspada: Jaga jarak layar minimal 30 cm ya!" />
+</LinearLayout>

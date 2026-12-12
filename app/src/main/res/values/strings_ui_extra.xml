@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tambahan audit poin #4/#5/#11 (Beranda). -->
+
+    <!-- 02 Beranda: header & nilai kartu (sebelumnya hardcode di BerandaScreen.kt) -->
+    <string name="ux_beranda_greeting">Halo, %1$s!</string>
+    <string name="ux_beranda_default_child_name">Sahabat</string>
+    <string name="ux_beranda_distance_value">%1$d cm</string>
+    <string name="ux_beranda_time_value">%1$d mnt</string>
+    <string name="ux_beranda_streak_value">%1$d hari</string>
+    <string name="ux_beranda_streak_caption_active">Hari berturut-turut jaga jarak aman! 🔥</string>
+    <string name="ux_beranda_notifications_cd">Notifikasi</string>
+    <string name="ux_beranda_kiko_cd">Kiko, ketuk untuk ganti mood</string>
+
+    <!-- #4: chip "Waktu main" mengikuti batas waktu harian (bukan status jarak) -->
+    <string name="ux_playtime_safe">Aman</string>
+    <string name="ux_playtime_near_limit">Hampir batas</string>
+    <string name="ux_playtime_over_limit">Lewat batas</string>
+
+    <!-- #11: NGANTUK di siang hari (waktu main hampir habis) — bukan "sudah malam" -->
+    <string name="ux_kiko_ngantuk_2020">Istirahat yuk! Tiap 20 menit, lihat jauh 20 detik ya 😴</string>
+
+    <!-- Deskripsi aksesibilitas tombol stepper jarak -->
+    <string name="cd_decrease_distance">Kurangi jarak</string>
+    <string name="cd_increase_distance">Tambah jarak</string>
+</resources>

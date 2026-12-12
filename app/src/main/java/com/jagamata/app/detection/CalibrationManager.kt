@@ -16,19 +16,33 @@ class CalibrationManager(
 
     /**
      * Tambahkan sampel tinggi wajah (px) pada [timestampMs].
+     *
+     * [pitchDeg] (opsional) adalah head pitch saat sampel diambil; tinggi wajah
+     * dikompensasi memakai fungsi yang sama dengan runtime ([DistanceEstimator.effectiveFaceHeightPx])
+     * supaya f_px yang dihasilkan konsisten dengan rumus jarak runtime (T10).
+     *
      * @return f_px jika seri sudah stabil ≥ [stabilityMs], selain itu null.
      */
     fun addSample(
         faceHeightPx: Float,
         timestampMs: Long,
+        faceHeightCm: Float = REFERENCE_FACE_HEIGHT_CM,
+        pitchDeg: Float? = null,
     ): Float? {
         if (faceHeightPx <= 0f) return null
-        recentSamples.addLast(timestampMs to faceHeightPx)
-        while (recentSamples.isNotEmpty() && timestampMs - recentSamples.first().first > stabilityMs) {
+        val effectiveHeightPx = DistanceEstimator.effectiveFaceHeightPx(faceHeightPx, pitchDeg)
+        if (!effectiveHeightPx.isFinite() || effectiveHeightPx <= 0f) return null
+        recentSamples.addLast(timestampMs to effectiveHeightPx)
+        // T11: pangkas hanya bila sampel KEDUA sudah menutup window stabilityMs —
+        // dengan begitu span (terakhir - pertama) selalu bisa mencapai >= stabilityMs
+        // pada fps berapa pun (15/24/30), bukan hanya saat span tepat == stabilityMs.
+        while (recentSamples.size >= 2 && timestampMs - recentSamples[1].first >= stabilityMs) {
             recentSamples.removeFirst()
         }
         if (!isStable()) return null
-        return focalPxFromCalibration(faceHeightPx)
+        // Gunakan rata-rata tinggi wajah selama window stabil agar minim noise kamera
+        val avgHeight = recentSamples.map { it.second }.average().toFloat()
+        return focalPxFromCalibration(avgHeight, faceHeightCm)
     }
 
     fun isStable(): Boolean {
@@ -50,10 +64,18 @@ class CalibrationManager(
         const val TARGET_DISTANCE_CM = 30f
         const val REFERENCE_FACE_HEIGHT_CM = 15f
         const val STABILITY_MS = 1500L
-        const val DEFAULT_TOLERANCE_PX = 8f
+        const val DEFAULT_TOLERANCE_PX = 18f
 
-        /** Rumus PRD: f_px = h_px_kalib × 30 / 15. */
-        fun focalPxFromCalibration(calibrationFaceHeightPx: Float): Float = calibrationFaceHeightPx * targetRatio()
+        /**
+         * Rumus PRD: f_px = h_px_kalib × 30 / 15.
+         * [calibrationFaceHeightPx] harus tinggi efektif (sudah dikompensasi pitch
+         * lewat [DistanceEstimator.effectiveFaceHeightPx]) supaya sama dengan
+         * tinggi yang dipakai rumus jarak runtime (T10).
+         */
+        fun focalPxFromCalibration(
+            calibrationFaceHeightPx: Float,
+            faceHeightCm: Float = REFERENCE_FACE_HEIGHT_CM,
+        ): Float = calibrationFaceHeightPx * (TARGET_DISTANCE_CM / faceHeightCm)
 
         fun targetRatio(): Float = 30f / 15f
 

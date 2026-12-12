@@ -22,9 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.jagamata.app.ui.theme.Ink
-import com.jagamata.app.ui.theme.PrimaryDark
-import com.jagamata.app.ui.theme.SurfaceAlt
 
 /** Item tab pada BottomNavBar desain (Beranda · Pantau · Hadiah · Orang Tua). */
 data class BottomNavItem(
@@ -46,7 +43,7 @@ fun BottomNavBar(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        color = com.jagamata.app.ui.theme.Surface,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = 8.dp,
     ) {
         Row(
@@ -73,7 +70,7 @@ fun BottomNavBar(
                                 .width(56.dp)
                                 .height(32.dp)
                                 .background(
-                                    color = if (selected) SurfaceAlt else Color.Transparent,
+                                    color = if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
                                     shape = RoundedCornerShape(16.dp),
                                 ),
                         contentAlignment = Alignment.Center,
@@ -82,13 +79,13 @@ fun BottomNavBar(
                             imageVector = item.icon,
                             contentDescription = item.label,
                             modifier = Modifier.size(20.dp),
-                            tint = if (selected) PrimaryDark else Ink,
+                            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
                         )
                     }
                     Text(
                         text = item.label,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (selected) PrimaryDark else Ink,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(top = 6.dp),
                     )
                 }

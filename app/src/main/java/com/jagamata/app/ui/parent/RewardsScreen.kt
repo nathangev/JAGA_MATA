@@ -3,6 +3,7 @@ package com.jagamata.app.ui.parent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,14 +23,23 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,40 +50,120 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.jagamata.app.R
+import com.jagamata.app.data.AppClock
+import com.jagamata.app.data.AppDatabase
+import com.jagamata.app.data.StatsRepository
+import com.jagamata.app.data.appClock
 import com.jagamata.app.ui.components.BottomNavBar
 import com.jagamata.app.ui.components.BottomNavItem
 import com.jagamata.app.ui.components.JagaCard
 import com.jagamata.app.ui.components.KikoExpression
 import com.jagamata.app.ui.components.KikoImage
 import com.jagamata.app.ui.components.Sparkle
-import com.jagamata.app.ui.theme.Background
 import com.jagamata.app.ui.theme.BlueTint
 import com.jagamata.app.ui.theme.BlueTintDeep
 import com.jagamata.app.ui.theme.Coral
-import com.jagamata.app.ui.theme.Cream
-import com.jagamata.app.ui.theme.Divider
-import com.jagamata.app.ui.theme.Ink
 import com.jagamata.app.ui.theme.Lavender
 import com.jagamata.app.ui.theme.Mint
 import com.jagamata.app.ui.theme.Primary
 import com.jagamata.app.ui.theme.Sunny
-import com.jagamata.app.ui.theme.Surface
+import com.jagamata.app.ui.theme.jagaColors
+import com.jagamata.app.ui.theme.readableContentOn
+
+data class BadgeInfo(
+    val title: String,
+    val subtitle: String,
+    val description: String,
+    val criteria: String,
+    val locked: Boolean,
+)
 
 /**
  * 07 Hadiah & Streak — kartu streak mingguan, progres Kiko, koleksi lencana.
- * Konten statis mengikuti desain; bottom nav tab Hadiah (index 2).
+ * Terkoneksi dinamis ke database Room untuk status pencapaian nyata anak.
+ * #9: streak memakai [StatsRepository.consecutiveActiveDays] + [AppClock]
+ * (rumus M9 yang sama dengan Beranda — bukan perkiraan jumlah baris).
  */
 @Composable
-fun RewardsScreen(onTab: (Int) -> Unit = {}) {
+fun RewardsScreen(
+    onTab: (Int) -> Unit = {},
+    clock: AppClock = appClock(),
+) {
+    val context = LocalContext.current
+    var totalCycles by remember { mutableStateOf(0) }
+    var closeViolations by remember { mutableStateOf(0) }
+    var streakDays by remember { mutableStateOf(0) }
+    var selectedBadge by remember { mutableStateOf<BadgeInfo?>(null) }
+
+    LaunchedEffect(clock) {
+        val db = AppDatabase.getInstance(context)
+        val snapshots = db.snapshotDao().getAll()
+        val stats = StatsRepository(db, clock)
+        // Poin #10: hadiah hanya dari siklus terverifikasi waktu tepercaya —
+        // siklus offline menunggu verifikasi, siklus saat jam HP diubah ditolak.
+        totalCycles = snapshots.count { it.isVerified }
+        closeViolations = snapshots.count { it.violations.contains("TOO_CLOSE") }
+        streakDays = stats.consecutiveActiveDays()
+    }
+
+    val kikoStage =
+        if (totalCycles >= 20) {
+            3
+        } else if (totalCycles >= 10) {
+            2
+        } else {
+            1
+        }
+    val kikoStageProgress = if (totalCycles == 0) 0f else ((totalCycles % 10) / 10f).coerceIn(0.15f, 1f)
+    val nextTargetDays = (10 - (totalCycles % 10)).coerceAtLeast(1)
+
+    // Logika pembukaan lencana gamifikasi berbasis riwayat pemantauan nyata (Blueprint §4.2)
+    val unlockedLabel = stringResource(R.string.hc_rewards_unlocked_subtitle)
+    val badges =
+        listOf(
+            BadgeInfo(
+                title = stringResource(R.string.s07_badge_mata),
+                subtitle = if (totalCycles >= 1) unlockedLabel else stringResource(R.string.s07_badge_mata_desc),
+                description = stringResource(R.string.hc_rewards_mata_desc),
+                criteria = stringResource(R.string.hc_rewards_mata_criteria),
+                locked = totalCycles < 1,
+            ),
+            BadgeInfo(
+                title = stringResource(R.string.s07_badge_istirahat),
+                subtitle = if (totalCycles >= 5) unlockedLabel else stringResource(R.string.s07_badge_istirahat_desc),
+                description = stringResource(R.string.hc_rewards_istirahat_desc),
+                criteria = stringResource(R.string.hc_rewards_istirahat_criteria),
+                locked = totalCycles < 5,
+            ),
+            BadgeInfo(
+                title = stringResource(R.string.s07_badge_jarak),
+                subtitle = if (totalCycles >= 3 && closeViolations == 0) unlockedLabel else stringResource(R.string.s07_locked),
+                description = stringResource(R.string.hc_rewards_jarak_desc),
+                criteria = stringResource(R.string.hc_rewards_jarak_criteria),
+                locked = !(totalCycles >= 3 && closeViolations == 0),
+            ),
+            BadgeInfo(
+                title = stringResource(R.string.s07_badge_super),
+                subtitle = if (streakDays >= 3) unlockedLabel else stringResource(R.string.s07_locked),
+                description = stringResource(R.string.hc_rewards_super_desc),
+                criteria = stringResource(R.string.hc_rewards_super_criteria),
+                locked = streakDays < 3,
+            ),
+        )
+
     Column(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Background)
+                .background(MaterialTheme.colorScheme.background)
                 .verticalScroll(rememberScrollState()),
     ) {
         Column(
@@ -91,7 +181,7 @@ fun RewardsScreen(onTab: (Int) -> Unit = {}) {
                 Text(
                     text = stringResource(R.string.s07_title),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = Ink,
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Sparkle(modifier = Modifier.size(16.dp))
@@ -99,18 +189,18 @@ fun RewardsScreen(onTab: (Int) -> Unit = {}) {
                 }
             }
 
-            StreakCard()
+            StreakCard(streakDays = streakDays)
 
-            KikoGrowthCard()
+            KikoGrowthCard(stage = kikoStage, progress = kikoStageProgress, nextDays = nextTargetDays)
 
             Text(
                 text = stringResource(R.string.s07_collection),
                 style = MaterialTheme.typography.titleLarge,
-                color = Ink,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(top = 4.dp),
             )
 
-            BadgeGrid()
+            BadgeGrid(badges = badges, onBadgeClick = { selectedBadge = it })
         }
 
         BottomNavBar(
@@ -119,10 +209,168 @@ fun RewardsScreen(onTab: (Int) -> Unit = {}) {
             onSelect = onTab,
         )
     }
+
+    if (selectedBadge != null) {
+        val b = selectedBadge!!
+        Dialog(onDismissRequest = { selectedBadge = null }) {
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 6.dp,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp),
+            ) {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    // Badge Visual Circle dengan Star/Lock
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(88.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (b.locked) {
+                                        Brush.linearGradient(
+                                            listOf(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.outline),
+                                        )
+                                    } else {
+                                        Brush.radialGradient(listOf(Sunny, MaterialTheme.colorScheme.tertiaryContainer))
+                                    },
+                                )
+                                .border(
+                                    width = 3.dp,
+                                    color = if (b.locked) MaterialTheme.colorScheme.outline else Sunny,
+                                    shape = CircleShape,
+                                ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (b.locked) {
+                            Icon(
+                                imageVector = Icons.Filled.Lock,
+                                contentDescription = stringResource(R.string.s07_locked),
+                                tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                                modifier = Modifier.size(36.dp),
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.Star,
+                                contentDescription = stringResource(R.string.hc_rewards_cd_unlocked),
+                                // Pusat gradien Sunny tetap kuning di mode gelap.
+                                tint = MaterialTheme.colorScheme.onTertiary,
+                                modifier = Modifier.size(44.dp),
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Chip status bergaya FigCraft
+                    Box(
+                        modifier =
+                            Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (b.locked) Coral.copy(alpha = 0.15f) else Mint.copy(alpha = 0.2f))
+                                .border(
+                                    width = 1.dp,
+                                    color = if (b.locked) Coral else Mint,
+                                    shape = RoundedCornerShape(12.dp),
+                                )
+                                .padding(horizontal = 14.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            text =
+                                stringResource(
+                                    if (b.locked) R.string.hc_rewards_chip_locked else R.string.hc_rewards_chip_unlocked,
+                                ),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            // Teks: varian AA per mode (Mint/Coral asli < 2.6:1 di surface terang).
+                            color = if (b.locked) jagaColors().dangerText else jagaColors().successText,
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = b.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center,
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // Detail Card (Krim Canvas FigCraft)
+                    Column(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(MaterialTheme.colorScheme.tertiaryContainer)
+                                .padding(16.dp),
+                    ) {
+                        Text(
+                            text = b.description,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            textAlign = TextAlign.Start,
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = stringResource(R.string.hc_rewards_how_to),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = b.criteria,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
+                            textAlign = TextAlign.Start,
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Button(
+                        onClick = { selectedBadge = null },
+                        shape = RoundedCornerShape(24.dp),
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = if (b.locked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+                                contentColor = if (b.locked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondary,
+                            ),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                    ) {
+                        Text(
+                            text =
+                                stringResource(
+                                    if (b.locked) R.string.hc_rewards_ack_locked else R.string.hc_rewards_ack_unlocked,
+                                ),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
-private fun StreakCard() {
+private fun StreakCard(streakDays: Int) {
     JagaCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -132,24 +380,31 @@ private fun StreakCard() {
             Text(
                 text = stringResource(R.string.s07_streak_title),
                 style = MaterialTheme.typography.titleLarge,
-                color = Ink,
+                color = MaterialTheme.colorScheme.onBackground,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FlameIcon(modifier = Modifier.size(16.dp, 21.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = stringResource(R.string.s07_streak_value),
+                    text = stringResource(R.string.hc_days_int, streakDays),
                     style = MaterialTheme.typography.displayMedium,
-                    color = Ink,
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        val days = listOf("S", "S", "R", "K", "J", "S", "M")
-        // 5 hari tercentang (mint), hari keenam (Sunny, API), hari ketujuh kosong
-        val states = listOf(DayState.Done, DayState.Done, DayState.Done, DayState.Done, DayState.Done, DayState.Today, DayState.Empty)
+        val days = stringArrayResource(R.array.hc_rewards_day_initials).toList()
+        val states =
+            List(7) { i ->
+                when {
+                    streakDays == 0 -> DayState.Empty
+                    i < streakDays - 1 -> DayState.Done
+                    i == streakDays - 1 -> DayState.Today
+                    else -> DayState.Empty
+                }
+            }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -159,7 +414,7 @@ private fun StreakCard() {
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelSmall,
-                        color = Ink,
+                        color = MaterialTheme.colorScheme.onBackground,
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     DayCircle(state = states[i])
@@ -177,7 +432,7 @@ private fun DayCircle(state: DayState) {
         when (state) {
             DayState.Done -> Mint
             DayState.Today -> Sunny
-            DayState.Empty -> Surface
+            DayState.Empty -> MaterialTheme.colorScheme.surface
         }
     Box(
         modifier =
@@ -187,8 +442,8 @@ private fun DayCircle(state: DayState) {
                 .background(bg)
                 .then(
                     when (state) {
-                        DayState.Empty -> Modifier.border(1.dp, Divider, CircleShape)
-                        DayState.Today -> Modifier.border(2.dp, Ink, CircleShape)
+                        DayState.Empty -> Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                        DayState.Today -> Modifier.border(2.dp, MaterialTheme.colorScheme.onBackground, CircleShape)
                         DayState.Done -> Modifier
                     },
                 ),
@@ -199,7 +454,7 @@ private fun DayCircle(state: DayState) {
                 Icon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = null,
-                    tint = Ink,
+                    tint = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.size(18.dp),
                 )
             DayState.Today ->
@@ -214,6 +469,7 @@ private fun DayCircle(state: DayState) {
  */
 @Composable
 private fun FlameIcon(modifier: Modifier = Modifier) {
+    val strokeColor = MaterialTheme.colorScheme.onBackground
     Canvas(modifier = modifier) {
         val sx = size.width / 15.167f
         val sy = size.height / 19.948f
@@ -235,12 +491,23 @@ private fun FlameIcon(modifier: Modifier = Modifier) {
                 close()
             }
         drawPath(path, color = Sunny)
-        drawPath(path, color = Ink, style = Stroke(width = 2.dp.toPx()))
+        drawPath(path, color = strokeColor, style = Stroke(width = 2.dp.toPx()))
     }
 }
 
 @Composable
-private fun KikoGrowthCard() {
+private fun KikoGrowthCard(
+    stage: Int,
+    progress: Float,
+    nextDays: Int,
+) {
+    val stageName =
+        when (stage) {
+            1 -> stringResource(R.string.hc_rewards_stage_1)
+            2 -> stringResource(R.string.hc_rewards_stage_2)
+            else -> stringResource(R.string.hc_rewards_stage_3)
+        }
+
     Box(
         modifier =
             Modifier
@@ -251,7 +518,7 @@ private fun KikoGrowthCard() {
     ) {
         // Kiko free-standing di kiri (tanpa disc biru, sesuai desain)
         KikoImage(
-            expression = KikoExpression.SENANG_KACAMATA,
+            expression = if (stage >= 2) KikoExpression.SENANG_KACAMATA else KikoExpression.SENANG,
             modifier =
                 Modifier
                     .align(Alignment.CenterStart)
@@ -267,12 +534,13 @@ private fun KikoGrowthCard() {
             Text(
                 text = stringResource(R.string.s07_kiko_grow),
                 style = MaterialTheme.typography.titleLarge,
-                color = Ink,
+                // Gradien hero tetap terang di mode gelap → teks Ink tetap.
+                color = readableContentOn(BlueTint),
             )
             Text(
-                text = stringResource(R.string.s07_kiko_stage),
+                text = stageName,
                 style = MaterialTheme.typography.bodySmall,
-                color = Ink,
+                color = readableContentOn(BlueTint),
             )
             Spacer(modifier = Modifier.height(8.dp))
             // Progress bar putih + isian Primary
@@ -282,12 +550,12 @@ private fun KikoGrowthCard() {
                         .fillMaxWidth()
                         .height(10.dp)
                         .clip(RoundedCornerShape(5.dp))
-                        .background(Surface),
+                        .background(MaterialTheme.colorScheme.surface),
             ) {
                 Box(
                     modifier =
                         Modifier
-                            .fillMaxWidth(0.56f)
+                            .fillMaxWidth(progress.coerceIn(0.1f, 1f))
                             .height(10.dp)
                             .clip(RoundedCornerShape(5.dp))
                             .background(Primary),
@@ -295,57 +563,59 @@ private fun KikoGrowthCard() {
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = stringResource(R.string.s07_kiko_next),
+                text = stringResource(R.string.hc_rewards_next_stage, nextDays),
                 style = MaterialTheme.typography.labelSmall,
-                color = Ink,
+                color = readableContentOn(BlueTint),
             )
         }
     }
 }
 
 @Composable
-private fun BadgeGrid() {
+private fun BadgeGrid(
+    badges: List<BadgeInfo>,
+    onBadgeClick: (BadgeInfo) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-            BadgeCard(
-                title = stringResource(R.string.s07_badge_mata),
-                subtitle = stringResource(R.string.s07_badge_mata_desc),
-                locked = false,
-                modifier = Modifier.weight(1f),
-            )
-            BadgeCard(
-                title = stringResource(R.string.s07_badge_istirahat),
-                subtitle = stringResource(R.string.s07_badge_istirahat_desc),
-                locked = false,
-                modifier = Modifier.weight(1f),
-            )
+            if (badges.size >= 2) {
+                BadgeCard(
+                    badge = badges[0],
+                    onClick = { onBadgeClick(badges[0]) },
+                    modifier = Modifier.weight(1f),
+                )
+                BadgeCard(
+                    badge = badges[1],
+                    onClick = { onBadgeClick(badges[1]) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-            BadgeCard(
-                title = stringResource(R.string.s07_badge_jarak),
-                subtitle = stringResource(R.string.s07_locked),
-                locked = true,
-                modifier = Modifier.weight(1f),
-            )
-            BadgeCard(
-                title = stringResource(R.string.s07_badge_super),
-                subtitle = stringResource(R.string.s07_locked),
-                locked = true,
-                modifier = Modifier.weight(1f),
-            )
+            if (badges.size >= 4) {
+                BadgeCard(
+                    badge = badges[2],
+                    onClick = { onBadgeClick(badges[2]) },
+                    modifier = Modifier.weight(1f),
+                )
+                BadgeCard(
+                    badge = badges[3],
+                    onClick = { onBadgeClick(badges[3]) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun BadgeCard(
-    title: String,
-    subtitle: String,
-    locked: Boolean,
+    badge: BadgeInfo,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     JagaCard(
-        modifier = modifier,
+        modifier = modifier.clickable { onClick() },
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 20.dp),
     ) {
         Box(
@@ -356,17 +626,17 @@ private fun BadgeCard(
             contentAlignment = Alignment.Center,
         ) {
             BadgeMedallion(
-                locked = locked,
+                locked = badge.locked,
                 modifier = Modifier.size(124.dp, 96.dp),
             )
             KikoImage(
-                expression = KikoExpression.SENANG_KACAMATA,
+                expression = if (badge.locked) KikoExpression.SENANG else KikoExpression.SENANG_KACAMATA,
                 modifier =
                     Modifier
                         .size(62.dp)
-                        .then(if (locked) Modifier.graphicsLayer { alpha = 0.4f } else Modifier),
+                        .then(if (badge.locked) Modifier.graphicsLayer { alpha = 0.4f } else Modifier),
             )
-            if (locked) {
+            if (badge.locked) {
                 Box(
                     modifier =
                         Modifier
@@ -374,13 +644,13 @@ private fun BadgeCard(
                             .padding(end = 22.dp, bottom = 4.dp)
                             .size(32.dp)
                             .clip(CircleShape)
-                            .background(Ink),
+                            .background(MaterialTheme.colorScheme.onBackground),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Lock,
                         contentDescription = null,
-                        tint = Surface,
+                        tint = MaterialTheme.colorScheme.surface,
                         modifier = Modifier.size(16.dp),
                     )
                 }
@@ -388,17 +658,17 @@ private fun BadgeCard(
         }
         Spacer(modifier = Modifier.height(10.dp))
         Text(
-            text = title,
+            text = badge.title,
             style = MaterialTheme.typography.titleLarge,
-            color = Ink,
+            color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = subtitle,
+            text = badge.subtitle,
             style = MaterialTheme.typography.bodySmall,
-            color = Ink,
+            color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -416,6 +686,9 @@ private fun BadgeMedallion(
     locked: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val lockedStroke = MaterialTheme.colorScheme.outline
+    val lockedFill = MaterialTheme.colorScheme.background
+    val creamFill = MaterialTheme.colorScheme.tertiaryContainer
     Canvas(modifier = modifier) {
         val u = size.width / 124f
         val ox = 24f * u
@@ -441,14 +714,14 @@ private fun BadgeMedallion(
         // Medali desain: path "blob" di SVG secara matematis lingkaran sempurna
         // (radius 40 pada viewBox 80×80, sisa fit <0.01 unit) — digambar lingkaran.
         drawCircle(
-            color = if (locked) Divider else Sunny,
+            color = if (locked) lockedStroke else Sunny,
             radius = 40f * u,
             center = androidx.compose.ui.geometry.Offset(ox + 40f * u, oy + 40f * u),
         )
 
         // Ring (circle r38 stroke 4)
         drawCircle(
-            color = if (locked) Background else Cream,
+            color = if (locked) lockedFill else creamFill,
             radius = 38f * u,
             center = androidx.compose.ui.geometry.Offset(ox + 40f * u, oy + 40f * u),
             style = Stroke(width = 4f * u),
@@ -478,13 +751,13 @@ private fun DrawScope.drawConfettiBar(
                 val r = 2f * u
                 moveTo(x0 + r, y0)
                 lineTo(x0 + w - r, y0)
-                quadraticBezierTo(x0 + w, y0, x0 + w, y0 + r)
+                quadraticTo(x0 + w, y0, x0 + w, y0 + r)
                 lineTo(x0 + w, y0 + h - r)
-                quadraticBezierTo(x0 + w, y0 + h, x0 + w - r, y0 + h)
+                quadraticTo(x0 + w, y0 + h, x0 + w - r, y0 + h)
                 lineTo(x0 + r, y0 + h)
-                quadraticBezierTo(x0, y0 + h, x0, y0 + h - r)
+                quadraticTo(x0, y0 + h, x0, y0 + h - r)
                 lineTo(x0, y0 + r)
-                quadraticBezierTo(x0, y0, x0 + r, y0)
+                quadraticTo(x0, y0, x0 + r, y0)
                 close()
             }
         drawPath(rect, color = color)

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overlay XML mode gelap (poin #5): varian night agar banner/sheet
+         tidak menyilaukan; teks & tombol tetap lulus kontras WCAG AA. -->
+    <!-- Warning banner: kuning sedikit diredupkan; teks coklat gelap 7.2:1. -->
+    <color name="overlay_warning_bg">#FFE6BC55</color>
+    <color name="overlay_warning_text">#FF3D3000</color>
+
+    <!-- Alert BLOCKED: coral gelap #A33326 (putih 6.9:1); tombol krem lembut
+         agar tidak menyilaukan, teks coral gelap tetap AA. -->
+    <color name="overlay_alert_bg">#FFA33326</color>
+    <color name="overlay_alert_text">#FFFFFFFF</color>
+    <color name="overlay_alert_btn_bg">#FFFFF6E9</color>
+    <color name="overlay_alert_btn_text">#FFA33326</color>
+</resources>

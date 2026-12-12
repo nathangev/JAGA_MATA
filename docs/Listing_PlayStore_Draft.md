@@ -1,68 +1,71 @@
-# Draft Listing Play Store — JagaMata
+# Draft Listing Google Play Store — JagaMata v1.0.0
 
-Status: **DRAFT** (akun Play Console tidak tersedia di lingkungan build;
-PRD §0.5 — rilis = signed AAB/APK lokal + listing draft Markdown).
+Status: **DRAFT JUJUR** — seluruh klaim diselaraskan dengan implementasi nyata (audit 28 Nov 2026, T15).
+Sebelum publikasi: jalankan checklist §Verifikasi Pra-Rilis di bawah.
 
-## Nama aplikasi
-JagaMata
+---
 
-## Subjudul (80 karakter)
-Jaga mata si kecil — deteksi jarak layar, cahaya, dan postur secara real-time
+## Nama Aplikasi
+**JagaMata: Jaga Jarak & Postur Layar Anak**
 
-## Deskripsi singkat (80 karakter)
-Pantau kesehatan mata anak secara offline. Peringatan lewat maskot Kiko.
+## Subjudul (Maks. 80 Karakter)
+Pengingat kebiasaan layar sehat untuk anak — jarak, cahaya, postur.
 
-## Deskripsi lengkap
+## Deskripsi Singkat (Maks. 80 Karakter)
+Pantau kebiasaan layar anak secara offline, bersama maskot Kiko.
 
-**JagaMata** membantu orang tua menjaga kesehatan mata anak dari kebiasaan
-menatap layar terlalu dekat, di ruangan gelap, dan dengan postur menunduk.
+## Deskripsi Lengkap
 
-**Yang bisa dilakukan JagaMata:**
-• **Deteksi jarak real-time** — memperingatkan saat layar kurang dari 30 cm dari wajah.
-• **Deteksi cahaya ruangan** — mengingatkan menyalakan lampu saat ruangan di bawah 150 lux.
-• **Deteksi postur** — mengingatkan duduk tegak saat kepala menunduk lebih dari 30°.
-• **Peringatan lewat maskot Kiko** — burung hantu lucu yang menutup layar saat terlalu dekat.
-• **Dasbor orang tua** — ringkasan pekan ini dan grafik 7 hari.
-• **Laporan mingguan** — satu ketuk untuk membagikan ringkasan ke WhatsApp.
+**JagaMata** adalah pengingat kebiasaan layar untuk anak. Aplikasi mendeteksi kebiasaan berisiko — terlalu dekat ke layar, ruangan gelap, dan postur menunduk — lalu mengingatkan lewat maskot Kiko. Semua pemrosesan berjalan **di perangkat (on-device)**; tidak ada foto/video yang disimpan atau dikirim.
 
-**Privasi terjaga:**
-Semua pemrosesan dilakukan langsung di HP Anda. Tidak ada foto yang disimpan,
-dikirim, atau diunggah. Berfungsi sepenuhnya tanpa internet.
+### Fitur
 
-**Hemat baterai:**
-Mode Ringan menganalisis 1 frame setiap 10 detik — cocok untuk pemakaian
-sepanjang hari.
+1. **Pengingat Jarak Layar Real-Time**
+   Estimasi jarak mata ke layar dari kamera (tanpa LiDAR/ToF). Saat jarak melewati batas yang diatur orang tua (default 30 cm), Kiko muncul mengingatkan anak untuk mundur.
 
-## Kata kunci
-kesehatan mata, anak, screen time, jarak layar, postur, orang tua, parental
-control, mata lelah, myopia, cahaya ruangan
+2. **Deteksi Pencahayaan Ruangan**
+   Mengingatkan saat ruangan terlalu gelap (default < 150 lux) agar anak menyalakan lampu.
 
-## Kategori
+3. **Pemantau Postur Kepala**
+   Model di perangkat memperkirakan sudut kepala; postur menunduk berulang memicu peringatan.
+
+4. **Maskot Kiko**
+   Peringatan disampaikan dengan ramah lewat karakter burung hantu Kiko — bukan nada menyalahkan.
+
+5. **Mode Orang Tua (terproteksi PIN)**
+   Ambang batas jarak/lux/postur, kalibrasi jarak, statistik, dan laporan dilindungi PIN 4 digit yang dibuat saat onboarding (bukan PIN default).
+
+6. **Statistik & Laporan Mingguan**
+   Ringkasan kebiasaan layar 7 hari, grafik, dan ekspor laporan (PDF/PNG) untuk dibagikan ke WhatsApp keluarga.
+
+### Batas yang Perlu Diketahui (jujur)
+- Estimasi jarak berbasis ukuran wajah — presisi tergantung kalibrasi & pencahayaan; **bukan alat ukur medis**.
+- Fitur istirahat 20-20-20, batas waktu bermain harian, dan target usia 3+ **belum** berfungsi penuh pada versi ini.
+- Aplikasi ini **bukan** alat diagnosis/pencegah miopia — murni pengingat kebiasaan layar sehat.
+
+### Privasi
+- **Pemrosesan on-device:** frame kamera diproses di memori perangkat; tidak ada foto/video yang disimpan atau dikirim.
+- **Internet hanya untuk mencocokkan jam:** izin `INTERNET` + `ACCESS_NETWORK_STATE` hanya dipakai query SNTP (`time.google.com`) agar streak/statistik tidak bisa dimanipulasi dengan mengubah jam HP. Tidak ada foto, video, atau data anak yang dikirim; deteksi & statistik tetap berjalan offline.
+- Data statistik disimpan lokal (Room/DataStore) di HP anak.
+- Anda dapat menghapus seluruh data kapan saja dari menu Privasi.
+
+---
+
+## Kategori Aplikasi
 Parenting / Kesehatan & Kebugaran
 
-## Aplikasi masuk ke (age rating)
-3+ (semua umur)
+## Target Usia (Age Rating)
+Teen (13+) atau sesuai kebijakan Play — aplikasi memantau perangkat anak; wajib menyiapkan kebijakan privasi yang akurat sebelum publikasi.
 
-## Harga
-Gratis dengan pembelian dalam aplikasi (ditandai NICE-TO-HAVE di roadmap):
-• premium_monthly — Rp29.000/bulan
-• premium_yearly — Rp199.000/tahun
+## Kata Kunci Penelusuran (Keywords)
+pengingat jarak layar, screen time anak, postur anak, kebiasaan layar, offline, maskot kiko
 
-## Screenshot yang perlu dilampirkan (D5)
-1. Splash + Intro (onboarding)
-2. Wizard kalibrasi jarak (30 cm + penggaris)
-3. Layar alarm BLOCKED dengan maskot Kiko
-4. Banner WARNING (jingga) dan banner AMAN (hijau)
-5. Dasbor orang tua (3 angka + grafik 7 hari)
-6. Pengaturan ambang (slider)
-7. Laporan mingguan + tombol Bagikan
-8. Layar Privasi (janji "0 foto keluar HP")
+---
 
-Simpan ke `docs/screenshots/` (belum tersedia — menunggu verifikasi user
-pada perangkat fisik, lihat `ml/reports/manual_kpi.md` D5).
-
-## Kebijakan privasi (ringkas untuk formulir Play)
-Tidak ada data yang dikumpulkan atau dikirim ke server developer.
-Semua data pemantauan tersimpan lokal di perangkat dan dapat dihapus
-sepenuhnya lewat menu Privasi → Hapus Semua Data.
-Tidak ada foto kamera yang disimpan atau ditransmisikan.
+## Verifikasi Pra-Rilis (wajib sebelum submit)
+- [ ] `aapt dump permissions` merged manifest → **hanya** INTERNET + ACCESS_NETWORK_STATE (untuk NTP jam); tanpa izin jaringan lain
+- [ ] Data Safety form: deklarasikan "tidak ada data dikumpulkan/di-share" (internet hanya untuk sinkronisasi waktu NTP, tanpa data pengguna); kamera diproses on-device
+- [ ] URL kebijakan privasi akurat (pemrosesan on-device + SDK pihak ketiga bila ada)
+- [ ] Klaim medis dihapus (sudah: "pengingat kebiasaan, bukan alat medis")
+- [ ] Tidak ada fitur yang diklaim belum berfungsi (sudah ditandai di "Batas yang Perlu Diketahui")
+- [ ] Uji offline penuh (mode pesawat) seluruh sesi (KPI K8)

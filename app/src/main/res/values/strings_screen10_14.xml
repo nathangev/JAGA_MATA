@@ -9,6 +9,13 @@
     <string name="s10_row_language">Bahasa</string>
     <string name="s10_lang_value">Bahasa Indonesia</string>
     <string name="s10_row_dark">Mode Gelap</string>
+    <!-- Poin #5: pilihan tema di Settings -->
+    <string name="s10_row_theme">Tema</string>
+    <string name="theme_option_system">Ikuti Sistem</string>
+    <string name="theme_option_light">Terang</string>
+    <string name="theme_option_dark">Gelap</string>
+    <string name="theme_selected_cd">Tema dipilih</string>
+    <string name="common_close">Tutup</string>
 
     <!-- 11 Izin & Akses (3135) -->
     <string name="s11_title">Izin &amp; Akses</string>
@@ -31,9 +38,9 @@
     <string name="s14_title">Privasi &amp; Data</string>
     <string name="s14_hero">Semua data tetap di\nHP-mu, tidak dikirim ke\nmana-mana.</string>
     <string name="s14_row_photos">0 foto tersimpan</string>
-    <string name="s14_row_offline">Tanpa internet &amp; server</string>
+    <string name="s14_row_offline">Internet hanya untuk mencocokkan jam</string>
     <string name="s14_row_delete">Hapus semua\ndata</string>
     <string name="s14_value_pdp">Sesuai UU PDP</string>
     <string name="s14_row_policy">Kebijakan privasi</string>
-    <string name="s14_footer">JagaMata v1.0 · Privasi by design — 0 foto keluar HP.</string>
+    <string name="s14_footer">JagaMata v1.0 · Privasi by design — 0 foto keluar HP.\nBukan alat diagnosis/pencegah miopia — pengingat kebiasaan layar sehat.</string>
 </resources>

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Teks UI yang sebelumnya di-hardcode di kode Kotlin (aturan: semua teks UI
+      Bahasa Indonesia ditaruh di strings.xml). Prefiks hc_ = "hardcode moved".
+    -->
+
+    <!-- Umum: stepper jarak / waktu, satuan -->
+    <string name="hc_cd_minus_5_cm">Kurang 5 cm</string>
+    <string name="hc_cd_plus_5_cm">Tambah 5 cm</string>
+    <string name="hc_cd_minus_15_min">Kurang 15 menit</string>
+    <string name="hc_cd_plus_15_min">Tambah 15 menit</string>
+    <string name="hc_cm_int">%1$d cm</string>
+    <string name="hc_minutes_int">%1$d menit</string>
+    <string name="hc_minutes_short_int">%1$d mnt</string>
+    <string name="hc_days_int">%1$d hari</string>
+    <string name="hc_percent_int">%1$d%%</string>
+    <string name="hc_default_child_name">Sahabat</string>
+
+    <!-- Dialog jarak minimum (Dashboard & Pengaturan) -->
+    <string name="hc_distance_dialog_title">Atur Jarak Minimum Layar</string>
+    <string name="hc_distance_dialog_desc_overlay">Batas jarak aman mata ke layar gadget. Jika lebih dekat dari batas ini, alarm &amp; overlay akan muncul.</string>
+    <string name="hc_distance_dialog_desc_warn_child">Batas jarak aman mata ke layar gadget. Jika lebih dekat dari batas ini, alarm &amp; overlay akan memperingatkan anak.</string>
+    <string name="hc_distance_reco_short">Rekomendasi dokter spesialis mata: 30–40 cm untuk mencegah miopia (rabun jauh).</string>
+    <string name="hc_distance_reco_long">Rekomendasi dokter spesialis mata: 30–40 cm untuk mencegah miopia (rabun jauh) dan ketegangan otot akomodasi mata.</string>
+    <string name="hc_toast_distance_changed">Jarak minimum berhasil diubah ke %1$d cm!</string>
+
+    <!-- 08 Profil Anak -->
+    <string name="hc_profile_edit_title">Edit Profil Anak</string>
+    <string name="hc_profile_edit_desc">Data usia dan ambang jarak digunakan untuk kalibrasi perlindungan mata.</string>
+    <string name="hc_profile_field_nickname">Nama Panggilan</string>
+    <string name="hc_profile_field_age">Usia Anak (Tahun)</string>
+    <string name="hc_profile_field_grade">Tingkat / Kelas</string>
+    <string name="hc_profile_min_distance">Jarak Minimum</string>
+    <string name="hc_profile_min_distance_desc">Batas alarm terlalu dekat</string>
+    <string name="hc_profile_toast_saved">Profil &amp; jarak minimum berhasil disimpan!</string>
+    <string name="hc_profile_sensitive_title">Atur Pengaturan Sensitif</string>
+    <string name="hc_profile_sensitive_desc">Sesuaikan batas jarak mata ke layar dan durasi bermain aman harian.</string>
+    <string name="hc_profile_play_limit">Batas Waktu Main</string>
+    <string name="hc_profile_play_limit_desc">Durasi per hari</string>
+    <string name="hc_profile_toast_distance_set">Jarak minimum diubah ke %1$d cm!</string>
+    <string name="hc_profile_child_name">%1$s (Anak)</string>
+    <string name="hc_profile_child_age">%1$d Tahun</string>
+    <string name="hc_profile_sensitive_hint">Ketuk untuk mengubah jarak &amp; waktu</string>
+    <string name="hc_profile_cd_edit_sensitive">Edit Pengaturan Sensitif</string>
+
+    <!-- 10 Pengaturan -->
+    <string name="hc_settings_toast_pin_changed">PIN Orang Tua berhasil diubah!</string>
+    <string name="hc_settings_change_pin">Ubah PIN Orang Tua</string>
+    <string name="hc_settings_change_pin_desc">Verifikasi PIN lama, lalu tentukan PIN baru 4 digit.</string>
+    <string name="hc_settings_field_old_pin">PIN Lama (4 digit)</string>
+    <string name="hc_settings_field_new_pin">PIN Baru (4 digit)</string>
+    <string name="hc_settings_field_confirm_pin">Konfirmasi PIN Baru</string>
+    <string name="hc_settings_pin_err_old_length">PIN lama harus terdiri dari 4 digit angka.</string>
+    <string name="hc_settings_pin_err_new_length">PIN baru harus terdiri dari 4 digit angka.</string>
+    <string name="hc_settings_pin_err_same">PIN baru tidak boleh sama dengan PIN lama.</string>
+    <string name="hc_settings_pin_err_weak">PIN baru tidak boleh %1$s. Pilih PIN yang lebih sulit ditebak.</string>
+    <string name="hc_settings_pin_err_wrong_old">PIN lama salah. Periksa kembali.</string>
+    <string name="hc_settings_pin_err_locked">Terlalu banyak percobaan. Coba lagi beberapa menit lagi.</string>
+    <string name="hc_settings_save_pin">Simpan PIN</string>
+    <string name="hc_settings_save_threshold">Simpan Ambang</string>
+    <string name="hc_settings_row_child_profile">Profil Anak (Usia &amp; Avatar)</string>
+    <string name="hc_settings_row_min_distance">Jarak Minimum Layar</string>
+    <string name="hc_settings_row_permissions">Kelola Izin &amp; Akses Sistem</string>
+    <string name="hc_settings_row_kiko_voice">Suara Ramah Maskot Kiko</string>
+
+    <!-- 09 Dashboard Orang Tua -->
+    <string name="hc_dashboard_status_no_data">Belum Ada Data</string>
+    <string name="hc_dashboard_week_empty">Belum ada riwayat aktivitas pekan ini</string>
+    <string name="hc_dashboard_cycle_time_new">baru</string>
+    <string name="hc_dashboard_cycle_line">Siklus %1$s · 📏 %2$s · 💡 %3$s · 🙇 %4$s (%5$s)</string>
+    <string name="hc_dashboard_cycle_none">Belum ada rekaman siklus · Tekan Pantau Live</string>
+    <string name="hc_dashboard_threshold_desc">Batas ambang alarm: jika anak lebih dekat dari ini, alarm &amp; overlay akan muncul</string>
+    <string name="hc_dashboard_cd_edit_threshold">Ubah Ambang Jarak</string>
+
+    <!-- 07 Hadiah & Streak -->
+    <string name="hc_rewards_unlocked_subtitle">Terbuka 🎉</string>
+    <string name="hc_rewards_mata_desc">Lencana penjaga mata setia yang telah mulai membiasakan jarak pandang layar yang sehat.</string>
+    <string name="hc_rewards_mata_criteria">Selesaikan minimal 1 sesi pemantauan jarak layar dengan Kiko.</string>
+    <string name="hc_rewards_istirahat_desc">Lencana kepatuhan aturan 20-20-20 untuk memberi jeda istirahat mata dari radiasi layar.</string>
+    <string name="hc_rewards_istirahat_criteria">Pantau kesehatan mata hingga mencapai minimal 5 siklus pemantauan.</string>
+    <string name="hc_rewards_jarak_desc">Lencana disiplin menjaga jarak HP selalu aman di atas 30 cm tanpa peringatan bahaya.</string>
+    <string name="hc_rewards_jarak_criteria">Selesaikan 3 sesi berturut-turut tanpa pelanggaran jarak terlalu dekat.</string>
+    <string name="hc_rewards_super_desc">Lencana konsistensi tingkat tinggi penjaga mata sejati!</string>
+    <string name="hc_rewards_super_criteria">Pertahankan kebiasaan melihat layar sehat selama 3 hari berturut-turut.</string>
+    <string name="hc_rewards_cd_unlocked">Terbuka</string>
+    <string name="hc_rewards_chip_locked">Terkunci 🔒</string>
+    <string name="hc_rewards_chip_unlocked">Lencana Terbuka 🎉</string>
+    <string name="hc_rewards_how_to">Cara Mendapatkan:</string>
+    <string name="hc_rewards_ack_locked">Saya Mengerti! 💪</string>
+    <string name="hc_rewards_ack_unlocked">Keren Banget! 🎉</string>
+    <string name="hc_rewards_stage_1">Tahap 1 · Kiko Pemula</string>
+    <string name="hc_rewards_stage_2">Tahap 2 · Kiko Penjaga Berkacamata</string>
+    <string name="hc_rewards_stage_3">Tahap 3 · Kiko Pahlawan Mata</string>
+    <string name="hc_rewards_next_stage">%1$d sesi lagi menuju tahap berikutnya</string>
+    <string-array name="hc_rewards_day_initials">
+        <item>S</item>
+        <item>S</item>
+        <item>R</item>
+        <item>K</item>
+        <item>J</item>
+        <item>S</item>
+        <item>M</item>
+    </string-array>
+
+    <!-- 13 Kunci PIN -->
+    <string name="hc_lock_area_title">Area Khusus Orang Tua</string>
+    <string name="hc_lock_area_desc">Lindungi setelan &amp; statistik dari anak</string>
+    <string name="hc_lock_enter_pin">Masukkan PIN Orang Tua</string>
+    <string name="hc_lock_locked_minutes">Terlalu banyak percobaan. Coba lagi dalam %1$d menit.</string>
+    <string name="hc_lock_locked_seconds">Terlalu banyak percobaan. Coba lagi dalam %1$d detik.</string>
+    <string name="hc_lock_wrong_pin">PIN salah! Sisa percobaan: %1$d</string>
+    <string name="hc_lock_hint">Masukkan PIN 4 digit orang tua Anda.</string>
+    <string name="hc_lock_cd_delete">Hapus</string>
+
+    <!-- 12 Kalibrasi -->
+    <string name="hc_calib_target_sub">target kalibrasi: 30 cm</string>
+    <string name="hc_calib_hold_stable">Pegang stabil 30 cm selama 1,5 detik</string>
+    <string name="hc_calib_face_height_px">%1$s: %2$.0f px</string>
+    <string name="hc_calib_distance_suffix">" · Jarak: %1$.0f cm"</string>
+    <string name="hc_calib_point_camera">Arahkan kamera ke wajah...</string>
+
+    <!-- 03 Pantau Live -->
+    <string name="hc_live_paused">Dijeda</string>
+    <string name="hc_live_searching_face">Mencari wajah...</string>
+    <string name="hc_live_too_close">Terlalu dekat! Mundur ya ✋</string>
+    <string name="hc_live_getting_close">Mulai terlalu dekat! ⚠️</string>
+    <string name="hc_live_light_detecting">Mendeteksi Cahaya...</string>
+    <string name="hc_live_light_detecting_desc">Menyesuaikan sensor lux ruangan</string>
+    <string name="hc_live_light_too_dark">Ruangan Terlalu Gelap ⚠️</string>
+    <string name="hc_live_light_too_dark_desc">Cahaya &lt; 150 lux berisiko bagi mata anak. Nyalakan lampu ya!</string>
+    <string name="hc_live_light_ok">Cahaya Cukup 💡</string>
+    <string name="hc_live_light_ok_desc">Penerangan standar (150–300 lux). Disarankan lampu meja belajar.</string>
+    <string name="hc_live_light_ideal">Cahaya Ideal &amp; Nyaman ✨</string>
+    <string name="hc_live_light_ideal_desc">Pencahayaan sangat baik dan sehat untuk membaca (300–500 lux).</string>
+    <string name="hc_live_light_bright">Ruangan Sangat Terang ☀️</string>
+    <string name="hc_live_light_bright_desc">Kondisi pencahayaan terang dan aman untuk mata.</string>
+    <string name="hc_live_ambient_light">Cahaya Sekitar</string>
+
+    <!-- Laporan Mingguan: layar + share -->
+    <string name="hc_report_period_last_7_days">7 Hari Terakhir</string>
+    <string name="hc_report_share_pdf_subject">Laporan Kebiasaan Layar Anak — JagaMata (%1$s)</string>
+    <string name="hc_report_share_pdf_text">Halo Bapak/Ibu,\nBerikut terlampir ringkasan kebiasaan layar ananda %1$s dari aplikasi JagaMata. Bukan alat diagnosis — data pengukuran informatif, bukan medis.</string>
+    <string name="hc_report_share_pdf_chooser">Bagikan Dokumen PDF Laporan</string>
+
+    <!-- Laporan PDF (ReportGenerator.renderPdf) -->
+    <string name="hc_pdf_title">JagaMata — Laporan Kebiasaan Layar Anak</string>
+    <string name="hc_pdf_subtitle">Ringkasan pemantauan jarak &amp; pencahayaan layar (on-device)</string>
+    <string name="hc_pdf_child_name_label">Nama Anak:</string>
+    <string name="hc_pdf_child_name_value">%1$s (%2$d Tahun)</string>
+    <string name="hc_pdf_period_label">Periode:</string>
+    <string name="hc_pdf_method_label">Metode:</string>
+    <string name="hc_pdf_method_value">Kamera Depan 5 FPS (On-Device)</string>
+    <string name="hc_pdf_threshold_label">Ambang:</string>
+    <string name="hc_pdf_summary_heading">RINGKASAN PEMANTAUAN</string>
+    <string name="hc_pdf_kpi_total_cycles">Total Siklus</string>
+    <string name="hc_pdf_kpi_close">Pelanggaran Jarak</string>
+    <string name="hc_pdf_kpi_dark">Menit Ruang Gelap</string>
+    <string name="hc_pdf_kpi_posture">Pelanggaran Postur</string>
+    <string name="hc_pdf_daily_heading">RINCIAN PEMANTAUAN HARIAN</string>
+    <string name="hc_pdf_th_day">Hari / Tanggal</string>
+    <string name="hc_pdf_th_sessions">Total Sesi</string>
+    <string name="hc_pdf_th_close">Jarak &lt; %1$s cm</string>
+    <string name="hc_pdf_th_dark">Ruang Gelap</string>
+    <string name="hc_pdf_th_status">Status Hari</string>
+    <string-array name="hc_pdf_day_names">
+        <item>Senin</item>
+        <item>Selasa</item>
+        <item>Rabu</item>
+        <item>Kamis</item>
+        <item>Jumat</item>
+        <item>Sabtu</item>
+        <item>Minggu</item>
+    </string-array>
+    <string name="hc_pdf_day_fallback">Hari %1$d</string>
+    <string name="hc_pdf_cycles_value">%1$d siklus</string>
+    <string name="hc_pdf_times_value">%1$d kali</string>
+    <string name="hc_pdf_status_attention">Perhatian</string>
+    <string name="hc_pdf_tips_heading">TIPS KEBIASAAN LAYAR SEHAT</string>
+    <string name="hc_pdf_tip_1">1. Aturan 20-20-20: setiap 20 menit menatap layar, pandang objek berjarak 6 meter selama 20 detik.</string>
+    <string name="hc_pdf_tip_2a">2. Sediakan waktu bermain/aktivitas di luar ruangan yang cukup — paparan cahaya alami mendukung</string>
+    <string name="hc_pdf_tip_2b">"   kesehatan mata anak."</string>
+    <string name="hc_pdf_tip_3a">3. Pertahankan pencahayaan ruangan di atas %1$s lux dan hindari penggunaan</string>
+    <string name="hc_pdf_tip_3b">"   gawai di ruangan gelap total sebelum tidur."</string>
+    <string name="hc_pdf_tip_4">4. Bila anak sering mengucek mata atau memicingkan mata saat melihat jauh, periksakan ke dokter.</string>
+    <string name="hc_pdf_parent_signature">Orang Tua / Wali Murid,</string>
+    <string name="hc_pdf_footer">Dihasilkan otomatis oleh Aplikasi JagaMata.</string>
+
+    <!-- Service: notifikasi izin kamera dicabut -->
+    <string name="hc_notif_camera_permission_title">Butuh izin kamera</string>
+    <string name="hc_notif_camera_permission_body">JagaMata butuh izin kamera untuk memantau kesehatan mata. Buka aplikasi untuk memberikan izin kembali.</string>
+</resources>

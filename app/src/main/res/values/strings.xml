@@ -10,7 +10,7 @@
     <string name="intro_title_2">Peringatan lewat Kiko</string>
     <string name="intro_desc_2">Maskot Kiko akan mengingatkan anak untuk mundur, menyalakan lampu, dan duduk tegak.</string>
     <string name="intro_title_3">Laporan untuk orang tua</string>
-    <string name="intro_desc_3">Lihat ringkasan mingguan dan bagikan ke WhatsApp. Semua data tersimpan di HP, tanpa internet.</string>
+    <string name="intro_desc_3">Lihat ringkasan mingguan dan bagikan ke WhatsApp. Semua data tersimpan di HP; internet hanya untuk mencocokkan jam.</string>
     <string name="onboarding_next">Lanjut</string>
     <string name="onboarding_skip">Lewati</string>
     <string name="onboarding_back">Kembali</string>
@@ -21,6 +21,22 @@
     <string name="age_5_7">5–7 tahun</string>
     <string name="age_8_12">8–12 tahun</string>
     <string name="age_13_plus">13 tahun ke atas</string>
+
+    <!-- Buat PIN Orang Tua (langkah wajib onboarding, T1) -->
+    <string name="pin_create_title">Buat PIN Orang Tua (4 digit)</string>
+    <string name="pin_create_desc">PIN dipakai untuk membuka pengaturan dan data orang tua. Jangan bagikan PIN ke anak.</string>
+    <string name="pin_create_field">PIN (4 digit)</string>
+    <string name="pin_create_confirm">Konfirmasi PIN</string>
+    <string name="pin_create_cta">Simpan PIN &amp; Lanjut</string>
+    <string name="pin_error_length">PIN harus terdiri dari 4 digit angka.</string>
+    <string name="pin_error_mismatch">Konfirmasi PIN tidak cocok.</string>
+    <string name="pin_error_weak">PIN terlalu mudah ditebak. Pilih PIN lain.</string>
+
+    <!-- Wizard izin: status overlay & jalur sadar-risiko (T8) -->
+    <string name="s11_next_home">Lanjut ke Beranda</string>
+    <string name="s11_overlay_missing">Belum diizinkan</string>
+    <string name="s11_overlay_warning">Tanpa izin tampil di atas aplikasi lain, peringatan tidak akan terlihat saat anak membuka aplikasi lain.</string>
+    <string name="s11_skip_without_overlay">Lanjut tanpa peringatan layar</string>
 
     <string name="perm_title">Izinkan JagaMata bekerja</string>
     <string name="perm_desc">Tiga izin ini dibutuhkan agar deteksi berjalan di latar belakang.</string>
@@ -58,6 +74,8 @@
     <string name="dashboard_live_title">Siklus terakhir</string>
     <string name="dashboard_chart_title">7 hari terakhir</string>
     <string name="dashboard_no_data">Belum ada data. Mulai pemantauan untuk melihat ringkasan.</string>
+    <string name="dashboard_paused_count">Sesi dijeda: %1$d kali hari ini</string>
+    <string name="dashboard_paused_none">Tidak ada jeda hari ini ✓</string>
     <string name="nav_dashboard">Dasbor</string>
     <string name="nav_report">Laporan</string>
     <string name="nav_settings">Pengaturan</string>
@@ -79,6 +97,7 @@
     <string name="alarm_posture_subtitle">Jangan terlalu menunduk</string>
     <string name="banner_warning">Waspada: %1$s</string>
     <string name="banner_safe">Kondisi aman</string>
+    <string name="medical_disclaimer">Bukan alat diagnosis/pencegah miopia — pengingat kebiasaan layar sehat</string>
 
     <!-- Settings -->
     <string name="settings_title">Pengaturan</string>
@@ -109,7 +128,6 @@
     <string name="privacy_delete_confirm">Hapus sekarang</string>
     <string name="privacy_delete_cancel">Batal</string>
     <string name="privacy_delete_done">Semua data telah dihapus.</string>
-    <string name="medical_disclaimer">Bukan alat diagnosis/pencegah miopia — pengingat kebiasaan layar sehat.</string>
 
     <!-- Lock -->
     <string name="lock_title">Masukkan PIN orang tua</string>
@@ -132,22 +150,100 @@
     <string name="detection_lux">Cahaya: %1$.0f lux</string>
     <string name="detection_pitch">Postur: %1$.0f°</string>
 
+    <!-- Pause session (poin #3 — jeda HANYA dari Dashboard ortu, di balik PIN) -->
+    <string name="pause_notify_title">Pemantauan Dijeda</string>
+    <string name="pause_notify_body">Pemantauan dijeda dari dasbor orang tua.</string>
+    <string name="pause_action_title">Jeda Pemantauan</string>
+    <string name="pause_action_desc">Hentikan sementara — pilih durasi, hanya orang tua yang bisa menjeda</string>
+    <string name="pause_duration_title">Jeda selama berapa lama?</string>
+    <string name="pause_duration_15m">15 menit</string>
+    <string name="pause_duration_30m">30 menit</string>
+    <string name="pause_duration_1h">1 jam</string>
+    <string name="pause_duration_manual">Sampai dilanjutkan manual</string>
+    <string name="pause_duration_cancel">Batal</string>
+    <string name="pause_resume_action">Lanjutkan Pemantauan</string>
+    <string name="pause_resume_desc">Lanjutkan pemantauan — masukkan PIN orang tua dulu</string>
+    <string name="pause_notify_until">Pemantauan dijeda sampai %1$s</string>
+    <string name="pause_notify_manual">Pemantauan dijeda sampai dilanjutkan</string>
+    <string name="pause_notify_resume_hint">Tekan Lanjutkan lalu masukkan PIN orang tua.</string>
+    <string name="pause_notify_resume_action">Lanjutkan</string>
+    <string name="pause_ended_title">Masa jeda selesai</string>
+    <string name="pause_ended_body">Ketuk untuk melanjutkan pemantauan JagaMata.</string>
+
+    <!-- Status pemantauan di Dashboard (T5) -->
+    <string name="monitoring_status_active">Pemantauan aktif</string>
+    <string name="monitoring_status_paused">Dijeda sejak %1$s</string>
+    <string name="monitoring_status_stopped">Berhenti</string>
+
+    <!-- Integritas jam & verifikasi waktu (poin #10) -->
+    <string name="time_tamper_warning">Jam HP diubah</string>
+    <string name="streak_pending_verification">%1$d hari menunggu verifikasi</string>
+
+    <!-- Pengingat setelah boot bila pemantauan belum bisa dijalankan otomatis (T5) -->
+    <string name="boot_reminder_title">Pemantauan JagaMata belum berjalan</string>
+    <string name="boot_reminder_body">HP baru menyala ulang. Buka JagaMata untuk memulai pemantauan lagi.</string>
+
+    <!-- Kalibrasi: penolakan hasil di luar batas wajar (T6) -->
+    <string name="calib_focal_out_of_range">Hasil kalibrasi di luar rentang wajar (350–900 px). Pastikan HP di 30 cm dari wajah, lalu ulangi.</string>
+    <string name="calib_focal_deviation">Hasil kalibrasi terlalu berbeda dari sebelumnya. Pastikan HP di 30 cm dari wajah, lalu ulangi.</string>
+
     <!-- Notification -->
     <string name="notif_channel_name">Peringatan JagaMata</string>
     <string name="notif_channel_desc">Notifikasi pelanggaran jarak, cahaya, dan postur.</string>
-    <string name="notif_title">JagaMata: %1$s</string>
-    <string name="notif_body">Jarak terdeteksi %1$.0f cm. Ayo mundur sedikit.</string>
-    <string name="notif_body_dark">Cahaya ruangan %1$.0f lux. Nyalakan lampu.</string>
-    <string name="notif_body_posture">Sudut kepala %1$.0f°. Duduk lebih tegak.</string>
 
     <!-- Common -->
     <string name="ok">OK</string>
     <string name="cancel">Batal</string>
     <string name="close">Tutup</string>
     <string name="save">Simpan</string>
+    <string name="save_distance">Simpan Ambang Jarak</string>
+    <string name="distance_saved">Ambang Tersimpan (%1$d cm)</string>
     <string name="start">Mulai</string>
     <string name="stop">Berhenti</string>
     <string name="cm_value">%1$.0f cm</string>
     <string name="lux_value">%1$.0f lux</string>
     <string name="degree_value">%1$.0f°</string>
+
+    <!-- Status data kosong (M22/T13) -->
+    <string name="status_no_data">Belum ada data</string>
+
+    <!-- Teks ambang diformat dari nilai ambang aktif (M23) -->
+    <string name="overlay_warning_text">Waspada: Jaga jarak layar minimal %1$d cm ya!</string>
+    <!-- Penyebab risiko WARNING (poin #1) — dipilih OverlayService/AppWarningBanner -->
+    <string name="risk_low_light">Ruangan terlalu gelap, nyalakan lampu ya! 💡</string>
+    <string name="risk_posture">Kepalamu terlalu menunduk, duduk tegak ya!</string>
+    <string name="quote_distance_min">Jarak layar aman minimal %1$d cm ya! 👀</string>
+    <string name="greeting_noon_distance">Selamat siang! 🌤️ Jaga jarak mata minimal %1$d cm ya!</string>
+
+    <!-- Insight Statistik Hari Ini dihitung dari data (T13) -->
+    <string name="daily_insight_title_empty">Belum ada data hari ini</string>
+    <string name="daily_insight_title_warn">Yuk jaga jarak hari ini!</string>
+    <string name="daily_insight_safe">%1$d%% waktumu hari ini ada di jarak \naman. Hebat, pertahankan!</string>
+    <string name="daily_insight_warn">Baru %1$d%% waktumu hari ini di jarak \naman. Ajak anak mundur sedikit, ya.</string>
+    <string name="daily_insight_empty">Mulai pemantauan dulu supaya \nstatistiknya terisi, ya!</string>
+
+    <!-- Debug Time Travel (hanya BuildConfig.DEBUG via DebugGallery) -->
+    <string name="time_travel_title">Time Travel</string>
+    <string name="time_travel_subtitle">Geser jam aplikasi untuk uji streak (debug saja)</string>
+    <string name="time_travel_offset_label">Offset jam: %1$d hari</string>
+    <string name="time_travel_plus">+%1$d hari</string>
+    <string name="time_travel_minus">−%1$d hari</string>
+    <string name="time_travel_reset">Reset (0)</string>
+    <string name="time_travel_fill_dummy">Isi snapshot dummy</string>
+    <string name="time_travel_dummy_done">Snapshot dummy ditambahkan: %1$d baris.</string>
+    <string name="time_travel_close">Tutup</string>
+
+    <!-- Laporan Mingguan (dipindah dari hardcode di WeeklyReportScreen) -->
+    <string name="weekly_title">Laporan Mingguan</string>
+    <string name="weekly_subtitle">Ringkasan kebiasaan layar untuk %1$s (%2$d th)</string>
+    <string name="weekly_compliance_title">Kepatuhan Skrining Mata</string>
+    <string name="weekly_total_sessions">Total Sesi</string>
+    <string name="weekly_too_close">Terlalu Dekat</string>
+    <string name="weekly_dark_room">Ruang Gelap</string>
+    <string name="weekly_times_value">%1$dx</string>
+    <string name="weekly_minutes_value">%1$d mnt</string>
+    <string name="weekly_clinical_title">Rekomendasi Klinis Dokter Spesialis Mata</string>
+    <string name="weekly_clinical_body">Berdasarkan analisis onset miopia, anak disarankan memperbanyak aktivitas luar ruangan minimal 1.5–2 jam/hari. Sinar matahari merangsang pelepasan dopamin yang terbukti efektif menekan risiko mata minus.</string>
+    <string name="weekly_share_pdf">Bagikan Dokumen PDF (Dokter Mata / Cetak)</string>
+    <string name="weekly_share_whatsapp">Bagikan ke WhatsApp (Ringkasan Gambar)</string>
 </resources>

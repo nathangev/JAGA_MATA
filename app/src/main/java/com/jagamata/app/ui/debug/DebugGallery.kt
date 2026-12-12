@@ -14,14 +14,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.jagamata.app.BuildConfig
+import com.jagamata.app.R
 import com.jagamata.app.ui.components.JagaCard
 import com.jagamata.app.ui.navigation.Routes
-import com.jagamata.app.ui.theme.Background
-import com.jagamata.app.ui.theme.Ink
-import com.jagamata.app.ui.theme.InkSoft
 
 /** Satu tile galeri = satu frame desain FigCraft. */
 data class DesignScreenEntry(
@@ -55,6 +58,8 @@ val DesignScreenEntries: List<DesignScreenEntry> =
 /**
  * Galeri layar desain (hanya BuildConfig.DEBUG): daftar 17 tile untuk
  * navigasi cepat & capture screenshot via adb.
+ * #9: tile "Time Travel" membuka panel geser jam + isi snapshot dummy
+ * (seluruh blok ini sudah ter-gate DEBUG di awal fungsi).
  */
 @Composable
 fun DebugGallery(onOpen: (String) -> Unit) {
@@ -63,15 +68,17 @@ fun DebugGallery(onOpen: (String) -> Unit) {
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(Background),
+                    .background(MaterialTheme.colorScheme.background),
         )
         return
     }
+    var showTimeTravel by remember { mutableStateOf(false) }
+
     LazyColumn(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Background)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -79,7 +86,7 @@ fun DebugGallery(onOpen: (String) -> Unit) {
             Text(
                 text = "Design Gallery — 17 layar desain",
                 style = MaterialTheme.typography.headlineMedium,
-                color = Ink,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
         }
@@ -99,15 +106,45 @@ fun DebugGallery(onOpen: (String) -> Unit) {
                     Text(
                         text = entry.title,
                         style = MaterialTheme.typography.titleLarge,
-                        color = Ink,
+                        color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
                         text = entry.slug,
                         style = MaterialTheme.typography.bodySmall,
-                        color = InkSoft,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
         }
+        item {
+            JagaCard(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { showTimeTravel = true },
+                contentPadding =
+                    PaddingValues(
+                        horizontal = 16.dp,
+                        vertical = 14.dp,
+                    ),
+            ) {
+                Column {
+                    Text(
+                        text = stringResource(R.string.time_travel_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Text(
+                        text = stringResource(R.string.time_travel_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+
+    if (showTimeTravel) {
+        TimeTravelDialog(onDismiss = { showTimeTravel = false })
     }
 }

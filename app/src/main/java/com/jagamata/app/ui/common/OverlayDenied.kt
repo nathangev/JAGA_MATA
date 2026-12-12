@@ -36,13 +36,9 @@ import com.jagamata.app.ui.components.KikoImage
 import com.jagamata.app.ui.components.Sparkle
 import com.jagamata.app.ui.onboarding.Cloud
 import com.jagamata.app.ui.onboarding.SpeechBubble
-import com.jagamata.app.ui.theme.Background
 import com.jagamata.app.ui.theme.BlueTint
 import com.jagamata.app.ui.theme.BlueTintDeep
-import com.jagamata.app.ui.theme.Divider
-import com.jagamata.app.ui.theme.Ink
 import com.jagamata.app.ui.theme.Primary
-import com.jagamata.app.ui.theme.PrimaryDark
 import com.jagamata.app.ui.theme.Sunny
 
 /**
@@ -57,7 +53,7 @@ fun OverlayDenied(onFallbackNotification: () -> Unit = {}) {
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Background),
+                .background(MaterialTheme.colorScheme.background),
     ) {
         // Bar atas: dekorasi + "Nanti"
         Row(
@@ -74,7 +70,7 @@ fun OverlayDenied(onFallbackNotification: () -> Unit = {}) {
             Text(
                 text = stringResource(R.string.od_skip),
                 style = MaterialTheme.typography.labelLarge,
-                color = PrimaryDark,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable(onClick = onFallbackNotification),
             )
         }
@@ -98,7 +94,7 @@ fun OverlayDenied(onFallbackNotification: () -> Unit = {}) {
             )
             KikoImage(
                 expression = KikoExpression.SENANG,
-                modifier = Modifier.offset(66.7.dp, 115.3.dp).size(220.9.dp, 231.7.dp),
+                modifier = Modifier.offset(71.5.dp, 110.dp).size(210.dp, 220.dp),
             )
             Sparkle(modifier = Modifier.offset(35.8.dp, 151.9.dp).size(18.dp), color = Color.White)
             Sparkle(modifier = Modifier.offset(301.3.dp, 141.4.dp).size(13.dp), color = Color.White)
@@ -118,13 +114,13 @@ fun OverlayDenied(onFallbackNotification: () -> Unit = {}) {
             Text(
                 text = stringResource(R.string.od_title),
                 style = MaterialTheme.typography.headlineMedium,
-                color = Ink,
+                color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
             )
             Text(
                 text = stringResource(R.string.od_desc),
                 style = MaterialTheme.typography.bodyLarge,
-                color = Ink.copy(alpha = 0.72f),
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 8.dp),
             )
@@ -146,7 +142,7 @@ fun OverlayDenied(onFallbackNotification: () -> Unit = {}) {
                         Modifier
                             .size(width = if (i == 0) 24.dp else 8.dp, height = 8.dp)
                             .background(
-                                color = if (i == 0) Primary else Divider,
+                                color = if (i == 0) Primary else MaterialTheme.colorScheme.outline,
                                 shape = RoundedCornerShape(4.dp),
                             ),
                 )

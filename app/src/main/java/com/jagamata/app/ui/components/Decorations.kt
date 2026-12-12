@@ -28,10 +28,10 @@ fun Sparkle(
         val path =
             Path().apply {
                 moveTo(cx, cy - ry)
-                quadraticBezierTo(cx + rx * k, cy - ry * k, cx + rx, cy)
-                quadraticBezierTo(cx + rx * k, cy + ry * k, cx, cy + ry)
-                quadraticBezierTo(cx - rx * k, cy + ry * k, cx - rx, cy)
-                quadraticBezierTo(cx - rx * k, cy - ry * k, cx, cy - ry)
+                quadraticTo(cx + rx * k, cy - ry * k, cx + rx, cy)
+                quadraticTo(cx + rx * k, cy + ry * k, cx, cy + ry)
+                quadraticTo(cx - rx * k, cy + ry * k, cx - rx, cy)
+                quadraticTo(cx - rx * k, cy - ry * k, cx, cy - ry)
                 close()
             }
         drawPath(path, color = color)

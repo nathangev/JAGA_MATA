@@ -29,22 +29,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import com.jagamata.app.R
+import com.jagamata.app.report.ReportGenerator
 import com.jagamata.app.ui.components.BottomCtaBar
 import com.jagamata.app.ui.components.JagaCard
 import com.jagamata.app.ui.components.SecondaryButton
-import com.jagamata.app.ui.theme.Background
 import com.jagamata.app.ui.theme.Coral
-import com.jagamata.app.ui.theme.Ink
-import com.jagamata.app.ui.theme.InkSoft
 import com.jagamata.app.ui.theme.Mint
-import com.jagamata.app.ui.theme.SurfaceAlt
+import kotlinx.coroutines.launch
 
 /**
  * Hapus Semua Data (PRD US-14): menghapus seluruh tabel Room + DataStore,
@@ -52,17 +53,19 @@ import com.jagamata.app.ui.theme.SurfaceAlt
  */
 @Composable
 fun DeleteDataScreen(
-    onDeleteAll: () -> Unit,
+    onDeleteAll: suspend () -> Unit,
     onDone: () -> Unit,
 ) {
     var showConfirm by remember { mutableStateOf(false) }
     var deleted by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     Column(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Background)
+                .background(MaterialTheme.colorScheme.background)
                 .statusBarsPadding(),
     ) {
         Column(
@@ -84,7 +87,7 @@ fun DeleteDataScreen(
                             Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .background(SurfaceAlt),
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -99,12 +102,12 @@ fun DeleteDataScreen(
                         Text(
                             text = stringResource(R.string.privacy_delete_title),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = Ink,
+                            color = MaterialTheme.colorScheme.onBackground,
                         )
                         Text(
                             text = stringResource(R.string.privacy_delete_desc),
                             style = MaterialTheme.typography.bodySmall,
-                            color = InkSoft,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 4.dp),
                         )
                     }
@@ -155,8 +158,14 @@ fun DeleteDataScreen(
                 TextButton(
                     onClick = {
                         showConfirm = false
-                        deleted = true
-                        onDeleteAll()
+                        scope.launch {
+                            // M12: urutan hapus menyeluruh — DB+DataStore (dari caller),
+                            // lalu file laporan di cache, lalu notifikasi yang masih tampil.
+                            onDeleteAll()
+                            ReportGenerator.clearReportCache(context)
+                            NotificationManagerCompat.from(context).cancelAll()
+                            deleted = true
+                        }
                     },
                 ) {
                     Text(stringResource(R.string.privacy_delete_confirm))

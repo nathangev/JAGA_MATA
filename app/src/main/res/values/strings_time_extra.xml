@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Poin #2/#3/#9/#10: teks tambahan terkait waktu tepercaya. -->
+<resources>
+    <!-- Poin #10: kalimat privasi wajib (PrivacyScreen + README). -->
+    <string name="privacy_internet_time_only">Internet hanya dipakai untuk mencocokkan jam. Tidak ada foto, video, atau data anak yang dikirim.</string>
+</resources>

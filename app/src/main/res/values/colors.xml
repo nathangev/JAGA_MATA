@@ -2,7 +2,7 @@
 <resources>
     <!-- Design token PRD §2.22 -->
     <color name="ink">#FF12263A</color>
-    <color name="primary">#FF4A86E8</color>
+    <color name="primary">#FFD6E6FF</color><!-- sinkron dgn gradien ikon (D6E6FF) -->
     <color name="mint">#FF5FD4A7</color>
     <color name="sunny">#FFFFD166</color>
     <color name="coral">#FFFF7B6B</color>
@@ -14,9 +14,25 @@
     <color name="surface_alt">#FFE8F0FE</color>
     <color name="divider">#FFDCE6F5</color>
 
+    <!-- Mode gelap (tokens.md Mode Dark) — dipakai values-night/themes.xml untuk
+         window/status bar sebelum Compose menggambar (tanpa kilatan terang). -->
+    <color name="background_night">#FF0F1B2D</color>
+    <color name="ink_night">#FFF2F7FF</color>
+    <color name="ink_soft_night">#FFA3B4C6</color>
+
     <color name="status_ok">#FF5FD4A7</color>
     <color name="status_warning">#FFFFD166</color>
     <color name="status_blocked">#FFFF7B6B</color>
 
-    <color name="ic_launcher_background">#FF4A86E8</color>
+    <!-- Overlay XML (poin #5): warna dari layout, bukan hex hardcoded -->
+    <color name="overlay_warning_bg">#FFFFD166</color>
+    <color name="overlay_warning_text">#FF3D3000</color>
+    <!-- Kontras WCAG AA: putih di atas #FA6E5D lama hanya 2.8:1 → coral
+         diperdalam #C8402F (putih 5.0:1; teks tombol coral di putih 5.0:1). -->
+    <color name="overlay_alert_bg">#FFC8402F</color>
+    <color name="overlay_alert_text">#FFFFFFFF</color>
+    <color name="overlay_alert_btn_bg">#FFFFFFFF</color>
+    <color name="overlay_alert_btn_text">#FFC8402F</color>
+
+    <color name="ic_launcher_background">#FFD6E6FF</color><!-- sinkron dgn gradien ikon (D6E6FF) -->
 </resources>

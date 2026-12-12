@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -19,13 +20,12 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.jagamata.app.ui.theme.Divider
 import com.jagamata.app.ui.theme.Primary
 
 /**
  * Toggle custom sesuai desain: track 52×26 r13, knob putih 22dp dengan elevasi halus.
  * Ukuran knob SAMA di kedua state (ON: track [Primary] + knob kanan,
- * OFF: track [Divider] + knob kiri).
+ * OFF: track [MaterialTheme.colorScheme.outline] + knob kiri).
  */
 @Composable
 fun JagaSwitch(
@@ -34,7 +34,7 @@ fun JagaSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val trackColor = if (checked) Primary else Divider
+    val trackColor = if (checked) Primary else MaterialTheme.colorScheme.outline
     val knobOffset by animateDpAsState(
         targetValue = if (checked) 29.dp else 1.dp,
         label = "jagaSwitchKnob",

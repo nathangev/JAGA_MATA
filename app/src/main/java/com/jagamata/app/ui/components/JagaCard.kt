@@ -8,11 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.jagamata.app.ui.theme.Surface
 
 /**
  * Kartu desain: radius 24, isi putih, bayangan Shadow Card (dy 4, blur 6).
@@ -20,7 +20,7 @@ import com.jagamata.app.ui.theme.Surface
 @Composable
 fun JagaCard(
     modifier: Modifier = Modifier,
-    containerColor: Color = Surface,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {

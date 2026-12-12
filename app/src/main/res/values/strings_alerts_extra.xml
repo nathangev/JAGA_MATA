@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Teks peringatan / overlay / suara Kiko (poin #1, #6, #7). -->
+<resources>
+    <!-- Kanal notifikasi -->
+    <string name="alert_x_service_channel_desc">Status pemantauan perlindungan mata aktif</string>
+
+    <!-- Notifikasi fallback (tanpa izin overlay) -->
+    <string name="alert_x_blocked_notif_title">JagaMata: Jarak Terlalu Dekat! ✋</string>
+    <string name="alert_x_blocked_notif_body">Jarak matamu terlalu dekat dengan layar. Ayo mundur sedikit ya!</string>
+    <string name="alert_x_warning_notif_title">JagaMata: Peringatan Kesehatan Mata 💡</string>
+
+    <!-- Overlay BLOCKED -->
+    <string name="alert_x_overlay_dismiss">Saya Mengerti (Tutup)</string>
+    <string name="alert_x_overlay_kiko_desc">Kiko memegang penggaris</string>
+
+    <!-- Teks cadangan TTS Kiko (sama dengan variasi 1 di tools/kiko_lines.csv) -->
+    <string name="alert_x_voice_too_close">Ups! Mundur sedikit yuk, layarnya terlalu dekat!</string>
+    <string name="alert_x_voice_back_to_safe">Nah, pintar! Jaraknya sudah aman lagi.</string>
+    <string name="alert_x_voice_low_light">Wah, ruangannya redup! Nyalakan lampu ya!</string>
+    <string name="alert_x_voice_bad_posture">Duduk tegak ya, jangan terlalu menunduk!</string>
+    <string name="alert_x_voice_break_start">Waktunya istirahat! Lihat benda yang jauh ya!</string>
+    <string name="alert_x_voice_break_end">Istirahat selesai! Yuk lanjut dengan semangat.</string>
+    <string name="alert_x_voice_streak_reward">Wah, streak-mu bertambah! Kiko bangga padamu!</string>
+    <string name="alert_x_voice_greeting_morning">Selamat pagi! Kiko siap jaga matamu hari ini, ya!</string>
+    <string name="alert_x_voice_greeting_noon">Selamat siang! Jangan lupa jaga jaraknya ya.</string>
+    <string name="alert_x_voice_greeting_evening">Selamat sore! Yuk istirahatkan matamu sebentar.</string>
+    <string name="alert_x_voice_greeting_night">Selamat malam! Matamu butuh istirahat, ya.</string>
+</resources>

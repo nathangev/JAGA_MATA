@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.jagamata.app.data.SettingsRepository
+import com.jagamata.app.data.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -38,8 +39,21 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         settings.safeBannerEnabled
             .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
+    /** Poin #5: mode tema ("system" | "light" | "dark"), default system. */
+    val themeMode: StateFlow<String> =
+        settings.themeMode
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DEFAULT.storageValue)
+
     fun setCloseThresholdCm(value: Float) {
         viewModelScope.launch { settings.setCloseThresholdCm(value) }
+    }
+
+    fun setThemeMode(value: String) {
+        viewModelScope.launch { settings.setThemeMode(value) }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { settings.setThemeMode(mode) }
     }
 
     fun setLuxThreshold(value: Float) {

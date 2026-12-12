@@ -1,8 +1,10 @@
 package com.jagamata.app.ui.live
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,25 +14,38 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Face
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SentimentSatisfiedAlt
 import androidx.compose.material.icons.outlined.Smartphone
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -42,25 +57,30 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.jagamata.app.R
+import com.jagamata.app.data.SettingsRepository
+import com.jagamata.app.detection.CAUTION_ZONE_MARGIN_CM
+import com.jagamata.app.service.DetectionForegroundService
 import com.jagamata.app.ui.child.DesignSparkle
 import com.jagamata.app.ui.child.jagaBottomNavItems
 import com.jagamata.app.ui.components.BottomNavBar
 import com.jagamata.app.ui.components.JagaCard
-import com.jagamata.app.ui.components.KikoExpression
 import com.jagamata.app.ui.components.KikoImage
-import com.jagamata.app.ui.theme.Background
+import com.jagamata.app.ui.components.kikoExpressionFor
 import com.jagamata.app.ui.theme.BlueTintDeep
 import com.jagamata.app.ui.theme.Coral
-import com.jagamata.app.ui.theme.Ink
 import com.jagamata.app.ui.theme.Mint
 import com.jagamata.app.ui.theme.Primary
 import com.jagamata.app.ui.theme.Sunny
-import com.jagamata.app.ui.theme.Surface
-import com.jagamata.app.ui.theme.SurfaceAlt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -72,29 +92,77 @@ import kotlin.math.sin
 fun PantauLiveScreen(
     onTab: (Int) -> Unit = {},
     initialTab: Int = 1,
-    onPauseToggle: () -> Unit = {},
 ) {
+    val context = LocalContext.current
+    val settings = remember { SettingsRepository(context) }
+    val closeThresholdCm by settings.closeThresholdCm.collectAsState(initial = 30f)
+    val isRunning by DetectionForegroundService.isRunning.collectAsState()
+    val latest by DetectionForegroundService.latest.collectAsState()
+
+    val sessionStart = DetectionForegroundService.sessionStartEpochMs
+    var elapsedSeconds by remember {
+        mutableLongStateOf(
+            if (isRunning && sessionStart > 0L) {
+                ((System.currentTimeMillis() - sessionStart) / 1000L).coerceAtLeast(0L)
+            } else {
+                0L
+            },
+        )
+    }
+    LaunchedEffect(isRunning, sessionStart) {
+        if (isRunning) {
+            val startEpoch = if (sessionStart > 0L) sessionStart else System.currentTimeMillis()
+            while (isActive) {
+                elapsedSeconds = ((System.currentTimeMillis() - startEpoch) / 1000L).coerceAtLeast(0L)
+                delay(1000L)
+            }
+        } else {
+            elapsedSeconds = 0L
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        val hasCamera =
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (hasCamera && !DetectionForegroundService.isRunning.value) {
+            // Poin #3: anak tidak bisa membatalkan jeda — auto-start dilewati
+            // bila masih dalam masa jeda (hanya ortu via PIN yang boleh resume).
+            val paused =
+                runCatching { settings.pauseState() }.getOrNull()?.isPaused == true
+            if (!paused) {
+                DetectionForegroundService.start(context)
+            }
+        }
+    }
+
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Background),
+                .background(MaterialTheme.colorScheme.background),
     ) {
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
+                    .verticalScroll(rememberScrollState())
                     .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 100.dp),
         ) {
-            PantauHeader()
+            PantauHeader(isRunning = isRunning)
             Spacer(modifier = Modifier.height(14.dp))
-            PreviewCard()
+            PreviewCard(distanceCm = latest?.distanceCm, thresholdCm = closeThresholdCm)
             Spacer(modifier = Modifier.height(14.dp))
-            GaugeCard()
+            GaugeCard(distanceCm = latest?.distanceCm, thresholdCm = closeThresholdCm)
             Spacer(modifier = Modifier.height(14.dp))
-            TimeCard(onPauseToggle = onPauseToggle)
-            Spacer(modifier = Modifier.weight(1f))
+            LightConditionCard(lux = latest?.lux)
+            Spacer(modifier = Modifier.height(14.dp))
+            TimeCard(
+                isRunning = isRunning,
+                elapsedSeconds = elapsedSeconds,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
         }
         BottomNavBar(
             items = jagaBottomNavItems(),
@@ -105,9 +173,9 @@ fun PantauLiveScreen(
     }
 }
 
-/** Header 03: judul + kilau + pill "Sedang memantau". */
+/** Header 03: judul + kilau + pill status memantau. */
 @Composable
-private fun PantauHeader() {
+private fun PantauHeader(isRunning: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth().height(32.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -115,23 +183,25 @@ private fun PantauHeader() {
         Text(
             text = stringResource(R.string.s03_title),
             style = MaterialTheme.typography.headlineMedium,
-            color = Ink,
+            color = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(modifier = Modifier.width(32.dp))
         DesignSparkle(
             modifier = Modifier.offset(y = 5.dp).size(11.7.dp),
         )
         Spacer(modifier = Modifier.weight(1f))
-        MonitoringPill()
+        MonitoringPill(isRunning = isRunning)
     }
 }
 
 @Composable
-private fun MonitoringPill() {
+private fun MonitoringPill(isRunning: Boolean) {
+    val bg = if (isRunning) Mint else Sunny
+    val label = if (isRunning) stringResource(R.string.s03_monitoring) else stringResource(R.string.hc_live_paused)
     Row(
         modifier =
             Modifier
-                .background(Mint, RoundedCornerShape(13.dp))
+                .background(bg, RoundedCornerShape(13.dp))
                 .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -139,20 +209,27 @@ private fun MonitoringPill() {
             modifier =
                 Modifier
                     .size(8.dp)
-                    .background(Ink, CircleShape),
+                    .background(MaterialTheme.colorScheme.onBackground, CircleShape),
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
-            text = stringResource(R.string.s03_monitoring),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = Ink,
+            color = MaterialTheme.colorScheme.onBackground,
         )
     }
 }
 
 /** Kartu pratinjau kamera (353×240, biru): pill, wajah, badge jarak, Kiko. */
 @Composable
-private fun PreviewCard() {
+private fun PreviewCard(
+    distanceCm: Float?,
+    thresholdCm: Float = 30f,
+) {
+    val distText =
+        distanceCm?.let { String.format(Locale.US, "%.0f cm", it) }
+            ?: "-- cm"
+    val kikoExpr = kikoExpressionFor(distanceCm, thresholdCm)
     Box(
         modifier =
             Modifier
@@ -165,7 +242,7 @@ private fun PreviewCard() {
                 Modifier
                     .align(Alignment.TopStart)
                     .offset(x = 12.dp, y = 12.dp)
-                    .background(Surface, RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
                     .padding(start = 12.dp, end = 13.dp, top = 7.dp, bottom = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -173,13 +250,13 @@ private fun PreviewCard() {
                 imageVector = Icons.Outlined.PhotoCamera,
                 contentDescription = null,
                 modifier = Modifier.size(14.dp),
-                tint = Ink,
+                tint = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.s03_camera),
                 style = MaterialTheme.typography.labelSmall,
-                color = Ink,
+                color = MaterialTheme.colorScheme.onBackground,
             )
         }
         // bingkai putus-putus mengelilingi wajah
@@ -208,14 +285,14 @@ private fun PreviewCard() {
                 Modifier
                     .offset(x = 44.dp, y = 74.dp)
                     .size(60.dp)
-                    .background(Surface, CircleShape),
+                    .background(MaterialTheme.colorScheme.surface, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Outlined.SentimentSatisfiedAlt,
                 contentDescription = null,
                 modifier = Modifier.size(26.dp),
-                tint = Ink,
+                tint = MaterialTheme.colorScheme.onBackground,
             )
         }
         // garis putus biru: wajah — badge — ponsel
@@ -242,13 +319,13 @@ private fun PreviewCard() {
                 Modifier
                     .offset(x = 150.dp, y = 89.dp)
                     .size(width = 61.dp, height = 26.dp)
-                    .background(Surface, RoundedCornerShape(13.dp)),
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(13.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = stringResource(R.string.s03_distance_badge),
+                text = distText,
                 style = MaterialTheme.typography.bodySmall,
-                color = Ink,
+                color = MaterialTheme.colorScheme.onBackground,
             )
         }
         Box(
@@ -256,14 +333,14 @@ private fun PreviewCard() {
                 Modifier
                     .offset(x = 248.dp, y = 76.dp)
                     .size(56.dp)
-                    .background(Surface, CircleShape),
+                    .background(MaterialTheme.colorScheme.surface, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Outlined.Smartphone,
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
-                tint = Ink,
+                tint = MaterialTheme.colorScheme.onBackground,
             )
         }
         KikoImage(
@@ -272,7 +349,7 @@ private fun PreviewCard() {
                     .align(Alignment.BottomEnd)
                     .offset(x = (-11).dp)
                     .size(width = 88.5.dp, height = 94.25.dp),
-            expression = KikoExpression.FOKUS_PENGARIS,
+            expression = kikoExpr,
         )
         DesignSparkle(
             modifier =
@@ -287,12 +364,54 @@ private fun PreviewCard() {
 
 /** Kartu gauge 03 (353×262): busur 3 zona + nilai jarak + pill + baris skala. */
 @Composable
-private fun GaugeCard() {
+private fun GaugeCard(
+    distanceCm: Float?,
+    thresholdCm: Float = 30f,
+) {
+    val distText =
+        distanceCm?.let { String.format(Locale.US, "%.0f cm", it) }
+            ?: "-- cm"
+    val (statusText, statusBg, statusIcon) =
+        when {
+            distanceCm == null ->
+                Triple(stringResource(R.string.hc_live_searching_face), MaterialTheme.colorScheme.surfaceVariant, Icons.Outlined.Face)
+            distanceCm < thresholdCm ->
+                Triple(stringResource(R.string.hc_live_too_close), Coral, Icons.Outlined.Close)
+            distanceCm < thresholdCm + CAUTION_ZONE_MARGIN_CM ->
+                Triple(stringResource(R.string.hc_live_getting_close), Sunny, Icons.Outlined.WarningAmber)
+            else ->
+                Triple(stringResource(R.string.s03_status_pill), Mint, Icons.Outlined.Check)
+        }
+    val targetAngleDeg =
+        when {
+            distanceCm == null -> 314.0
+            distanceCm < thresholdCm ->
+                180.0 + ((distanceCm.coerceIn(10f, thresholdCm) - 10.0) / (thresholdCm - 10.0).coerceAtLeast(1.0)) * 60.0
+            distanceCm < thresholdCm + CAUTION_ZONE_MARGIN_CM ->
+                253.0 + ((distanceCm - thresholdCm) / CAUTION_ZONE_MARGIN_CM) * 34.0
+            else ->
+                300.0 +
+                    (
+                        (distanceCm.coerceAtMost(75f) - (thresholdCm + CAUTION_ZONE_MARGIN_CM)) /
+                            (75.0 - (thresholdCm + CAUTION_ZONE_MARGIN_CM)).coerceAtLeast(1.0)
+                    ) * 60.0
+        }
+    val animatedAngle by animateFloatAsState(
+        targetValue = targetAngleDeg.toFloat(),
+        animationSpec =
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessLow,
+            ),
+        label = "gaugeKnobAngle",
+    )
+    val inkStroke = MaterialTheme.colorScheme.onBackground
+
     JagaCard(
         contentPadding = PaddingValues(16.dp),
     ) {
         Box(
-            modifier = Modifier.fillMaxWidth().height(129.dp),
+            modifier = Modifier.fillMaxWidth().height(132.dp),
         ) {
             Canvas(
                 modifier =
@@ -318,8 +437,8 @@ private fun GaugeCard() {
                 )
                 drawArc(
                     color = Sunny,
-                    startAngle = 249f,
-                    sweepAngle = 33f,
+                    startAngle = 253f,
+                    sweepAngle = 34f,
                     useCenter = false,
                     topLeft = arcTopLeft,
                     size = arcSize,
@@ -327,22 +446,22 @@ private fun GaugeCard() {
                 )
                 drawArc(
                     color = Mint,
-                    startAngle = 295f,
-                    sweepAngle = 65f,
+                    startAngle = 300f,
+                    sweepAngle = 60f,
                     useCenter = false,
                     topLeft = arcTopLeft,
                     size = arcSize,
                     style = Stroke(width = stroke, cap = StrokeCap.Round),
                 )
-                // penanda putus di posisi 52 cm (320°)
-                val angle = Math.toRadians(320.0)
+                // penanda knob halus di posisi dinamis
+                val angle = Math.toRadians(animatedAngle.toDouble())
                 val knobX = cx + (r * cos(angle)).toFloat()
                 val knobY = cy + (r * sin(angle)).toFloat()
                 val knobCenter = Offset(knobX, knobY)
-                drawCircle(Color.White, radius = 13.dp.toPx(), center = knobCenter)
+                drawCircle(Color.White, radius = 12.dp.toPx(), center = knobCenter)
                 drawCircle(
-                    Ink,
-                    radius = 15.dp.toPx(),
+                    inkStroke,
+                    radius = 14.dp.toPx(),
                     center = knobCenter,
                     style = Stroke(4.dp.toPx()),
                 )
@@ -351,54 +470,62 @@ private fun GaugeCard() {
                 modifier =
                     Modifier
                         .align(Alignment.TopCenter)
-                        .offset(y = 68.dp),
+                        .offset(y = 66.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = stringResource(R.string.s03_distance_value),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = Ink,
+                    text = distText,
+                    style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
                     text = stringResource(R.string.s03_distance_caption),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Ink.copy(alpha = 0.72f),
-                    modifier = Modifier.padding(top = 3.dp),
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
+                    modifier = Modifier.padding(top = 2.dp),
                 )
             }
         }
-        Spacer(modifier = Modifier.height(17.dp))
+        Spacer(modifier = Modifier.height(14.dp))
         Box(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center,
         ) {
-            StatusPillChecked()
+            StatusPillChecked(
+                text = statusText,
+                background = statusBg,
+                icon = statusIcon,
+            )
         }
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(12.dp))
         ScaleRow()
     }
 }
 
 @Composable
-private fun StatusPillChecked() {
+private fun StatusPillChecked(
+    text: String = stringResource(R.string.s03_status_pill),
+    background: Color = Mint,
+    icon: ImageVector = Icons.Outlined.Check,
+) {
     Row(
         modifier =
             Modifier
-                .background(Mint, RoundedCornerShape(17.dp))
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .background(background, RoundedCornerShape(17.dp))
+                .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = Icons.Outlined.Check,
+            imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(12.dp),
-            tint = Ink,
+            modifier = Modifier.size(14.dp),
+            tint = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = stringResource(R.string.s03_status_pill),
-            style = MaterialTheme.typography.bodySmall,
-            color = Ink,
+            text = text,
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.onBackground,
         )
     }
 }
@@ -407,29 +534,29 @@ private fun StatusPillChecked() {
 @Composable
 private fun ScaleRow() {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(11.dp, Alignment.CenterHorizontally),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ScaleCircle(
             size = 40.dp,
-            background = SurfaceAlt,
+            background = MaterialTheme.colorScheme.surfaceVariant,
             icon = Icons.Outlined.SentimentSatisfiedAlt,
-            iconSize = 20.dp,
+            iconSize = 22.dp,
         )
-        DottedConnector(width = 76.5.dp)
+        DottedConnector(modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
         ScaleCircle(
             size = 36.dp,
             background = Sunny,
-            icon = Icons.Outlined.Edit,
+            icon = Icons.Outlined.Straighten,
             iconSize = 18.dp,
         )
-        DottedConnector(width = 76.5.dp)
+        DottedConnector(modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
         ScaleCircle(
             size = 40.dp,
-            background = SurfaceAlt,
+            background = MaterialTheme.colorScheme.surfaceVariant,
             icon = Icons.Outlined.Smartphone,
-            iconSize = 20.dp,
+            iconSize = 22.dp,
         )
     }
 }
@@ -452,15 +579,15 @@ private fun ScaleCircle(
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(iconSize),
-            tint = Ink,
+            tint = MaterialTheme.colorScheme.onBackground,
         )
     }
 }
 
 @Composable
-private fun DottedConnector(width: Dp) {
+private fun DottedConnector(modifier: Modifier = Modifier) {
     Canvas(
-        modifier = Modifier.size(width = width, height = 4.dp),
+        modifier = modifier.height(4.dp),
     ) {
         drawLine(
             color = Primary,
@@ -470,17 +597,33 @@ private fun DottedConnector(width: Dp) {
             cap = StrokeCap.Round,
             pathEffect =
                 PathEffect.dashPathEffect(
-                    floatArrayOf(2.3.dp.toPx(), 10.4.dp.toPx()),
+                    floatArrayOf(2.5.dp.toPx(), 8.dp.toPx()),
                 ),
         )
     }
 }
 
-/** Kartu waktu bermain 03 (353×82) + tombol jeda. */
+/**
+ * Kartu waktu bermain 03 (353×82) — STATUS SAJA di layar anak (poin #3):
+ * tidak ada tombol jeda/lanjut; kontrol jeda hanya ada di Dashboard ortu.
+ */
 @Composable
-private fun TimeCard(onPauseToggle: () -> Unit) {
+private fun TimeCard(
+    isRunning: Boolean,
+    elapsedSeconds: Long = 0L,
+) {
+    val subtitle = if (isRunning) stringResource(R.string.s03_time_label) else stringResource(R.string.s03_status_label)
+    val mainText =
+        if (isRunning) {
+            val minutes = elapsedSeconds / 60
+            val seconds = elapsedSeconds % 60
+            String.format(Locale.US, "%02d:%02d", minutes, seconds)
+        } else {
+            stringResource(R.string.monitoring_status_stopped)
+        }
+
     JagaCard(
-        modifier = Modifier.fillMaxWidth().height(82.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 82.dp),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -488,45 +631,133 @@ private fun TimeCard(onPauseToggle: () -> Unit) {
                 modifier =
                     Modifier
                         .size(44.dp)
-                        .background(SurfaceAlt, CircleShape),
+                        .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Schedule,
                     contentDescription = null,
                     modifier = Modifier.size(22.dp),
-                    tint = Ink,
+                    tint = MaterialTheme.colorScheme.onBackground,
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column {
                 Text(
-                    text = stringResource(R.string.s03_time_label),
+                    text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Ink.copy(alpha = 0.72f),
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
                 )
                 Text(
-                    text = stringResource(R.string.s03_time_value),
+                    text = mainText,
                     style = MaterialTheme.typography.displayMedium,
-                    color = Ink,
-                )
-            }
-            Spacer(modifier = Modifier.weight(1f))
-            Box(
-                modifier =
-                    Modifier
-                        .size(52.dp)
-                        .background(Ink, CircleShape)
-                        .clickable(onClick = onPauseToggle),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Pause,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = Surface,
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
             }
         }
     }
 }
+
+/** Kartu kondisi cahaya ruangan (Lux Sensor). */
+@Composable
+private fun LightConditionCard(lux: Float?) {
+    val (statusLabel, statusDesc, statusColor, icon) =
+        when {
+            lux == null ->
+                LightStatus(
+                    stringResource(R.string.hc_live_light_detecting),
+                    stringResource(R.string.hc_live_light_detecting_desc),
+                    MaterialTheme.colorScheme.surfaceVariant,
+                    Icons.Outlined.LightMode,
+                )
+            lux < 150f ->
+                LightStatus(
+                    stringResource(R.string.hc_live_light_too_dark),
+                    stringResource(R.string.hc_live_light_too_dark_desc),
+                    Coral,
+                    Icons.Outlined.DarkMode,
+                )
+            lux < 300f ->
+                LightStatus(
+                    stringResource(R.string.hc_live_light_ok),
+                    stringResource(R.string.hc_live_light_ok_desc),
+                    Sunny,
+                    Icons.Outlined.LightMode,
+                )
+            lux <= 600f ->
+                LightStatus(
+                    stringResource(R.string.hc_live_light_ideal),
+                    stringResource(R.string.hc_live_light_ideal_desc),
+                    Mint,
+                    Icons.Outlined.Check,
+                )
+            else ->
+                LightStatus(
+                    stringResource(R.string.hc_live_light_bright),
+                    stringResource(R.string.hc_live_light_bright_desc),
+                    Mint,
+                    Icons.Outlined.LightMode,
+                )
+        }
+
+    val luxValueText = lux?.let { String.format(Locale.US, "%.0f lux", it) } ?: "-- lux"
+
+    JagaCard(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(44.dp)
+                        .background(statusColor.copy(alpha = 0.25f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = MaterialTheme.colorScheme.onBackground,
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.hc_live_ambient_light),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
+                    )
+                    Text(
+                        text = luxValueText,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = statusLabel,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    text = statusDesc,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
+                )
+            }
+        }
+    }
+}
+
+private data class LightStatus(
+    val label: String,
+    val desc: String,
+    val color: Color,
+    val icon: ImageVector,
+)

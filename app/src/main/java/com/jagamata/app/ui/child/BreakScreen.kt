@@ -38,13 +38,11 @@ import com.jagamata.app.R
 import com.jagamata.app.ui.components.BottomCtaBar
 import com.jagamata.app.ui.components.KikoExpression
 import com.jagamata.app.ui.components.KikoImage
-import com.jagamata.app.ui.theme.Background
 import com.jagamata.app.ui.theme.BlueTint
 import com.jagamata.app.ui.theme.BlueTintDeep
-import com.jagamata.app.ui.theme.Ink
 import com.jagamata.app.ui.theme.Lavender
 import com.jagamata.app.ui.theme.Mint
-import com.jagamata.app.ui.theme.Surface
+import com.jagamata.app.ui.theme.readableContentOn
 
 /**
  * Layar 05 — Istirahat 20-20-20.
@@ -52,11 +50,16 @@ import com.jagamata.app.ui.theme.Surface
  */
 @Composable
 fun BreakScreen(onDone: () -> Unit = {}) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        com.jagamata.app.service.KikoVoiceHelper.speakBreak202020(context)
+    }
+
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Background),
+                .background(MaterialTheme.colorScheme.background),
     ) {
         Column(
             modifier =
@@ -90,7 +93,7 @@ private fun BreakHeader() {
         Text(
             text = stringResource(R.string.s05_title),
             style = MaterialTheme.typography.headlineMedium,
-            color = Ink,
+            color = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(modifier = Modifier.weight(1f))
         Box(
@@ -102,7 +105,7 @@ private fun BreakHeader() {
             Text(
                 text = stringResource(R.string.s05_chip),
                 style = MaterialTheme.typography.labelSmall,
-                color = Ink,
+                color = readableContentOn(Lavender),
             )
         }
     }
@@ -169,7 +172,7 @@ private fun BreakHeroCard() {
                 Icon(
                     imageVector = Icons.Outlined.ChevronRight,
                     contentDescription = null,
-                    tint = Ink,
+                    tint = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.size(24.dp),
                 )
                 FreshCard()
@@ -185,6 +188,7 @@ private fun BreakTimerRing() {
         modifier = Modifier.size(216.dp),
         contentAlignment = Alignment.Center,
     ) {
+        val trackColor = MaterialTheme.colorScheme.surface
         Canvas(modifier = Modifier.fillMaxSize()) {
             val strokeWidth = 16.dp.toPx()
             val radius = (size.minDimension - strokeWidth) / 2f
@@ -192,7 +196,7 @@ private fun BreakTimerRing() {
             val topLeft = Offset((size.width - arcSize.width) / 2f, (size.height - arcSize.height) / 2f)
             // Track putih penuh
             drawArc(
-                color = Surface,
+                color = trackColor,
                 startAngle = 0f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -215,12 +219,12 @@ private fun BreakTimerRing() {
             Text(
                 text = stringResource(R.string.s05_seconds),
                 style = MaterialTheme.typography.displayLarge,
-                color = Ink,
+                color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
                 text = stringResource(R.string.s05_unit),
                 style = MaterialTheme.typography.bodySmall,
-                color = Ink.copy(alpha = 0.72f),
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
             )
         }
     }
@@ -234,7 +238,7 @@ private fun FreshCard() {
             Modifier
                 .size(width = 87.dp, height = 107.dp)
                 .shadow(4.dp, RoundedCornerShape(20.dp))
-                .background(Surface, RoundedCornerShape(20.dp)),
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -245,7 +249,7 @@ private fun FreshCard() {
         Text(
             text = stringResource(R.string.s05_fresh),
             style = MaterialTheme.typography.bodySmall,
-            color = Ink,
+            color = MaterialTheme.colorScheme.onBackground,
         )
     }
 }
@@ -259,7 +263,7 @@ private fun BreakTipCard() {
                 .fillMaxWidth()
                 .height(80.dp)
                 .shadow(4.dp, RoundedCornerShape(20.dp))
-                .background(Surface, RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
                 .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -273,7 +277,7 @@ private fun BreakTipCard() {
             Icon(
                 imageVector = Icons.Outlined.Visibility,
                 contentDescription = null,
-                tint = Ink,
+                tint = MaterialTheme.colorScheme.onSecondary,
                 modifier = Modifier.size(20.dp),
             )
         }
@@ -281,7 +285,7 @@ private fun BreakTipCard() {
         Text(
             text = stringResource(R.string.s05_tip),
             style = MaterialTheme.typography.bodyLarge,
-            color = Ink,
+            color = MaterialTheme.colorScheme.onBackground,
         )
     }
 }

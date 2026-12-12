@@ -9,17 +9,59 @@
     <string name="bnav_orang_tua">Orang Tua</string>
 
     <!-- 02 Beranda -->
-    <string name="s02_greeting">Halo, Raka!</string>
+    <string name="s02_greeting">Halo, Sahabat!</string>
     <string name="s02_subtitle">Siap main sehat hari ini?</string>
     <string name="s02_bubble">Kamu hebat! Kemarin \njarak matamu sudah \npas. Yuk ulangi lagi!</string>
     <string name="s02_stat_distance">Jarak rata-rata</string>
     <string name="s02_stat_time">Waktu main</string>
-    <string name="s02_value_distance">52 cm</string>
-    <string name="s02_value_time">35 mnt</string>
+    <string name="s02_value_distance">0 cm</string>
+    <string name="s02_value_time">0 mnt</string>
     <string name="s02_status_aman">Aman</string>
-    <string name="s02_streak_value">5 hari</string>
-    <string name="s02_streak_caption">streak berturut-turut, pertahankan ya!</string>
+    <string name="s02_streak_value">0 hari</string>
+    <string name="s02_streak_caption">Mulai hari pertamamu hari ini!</string>
     <string name="s02_cta">Mulai Pantau</string>
+
+    <!--
+      Kalimat mood Kiko (#11) — minimal 2 per ekspresi.
+      Disimpan per-string (bukan string-array) supaya unit test JVM murni bisa
+      menghitung jumlah kalimat tanpa Android Resources; resolve via stringResource.
+      Pemetaan mood → kalimat ada di ui/child/KikoMood.kt.
+    -->
+
+    <!-- SENANG → sapaan sesuai waktu (indeks 0–3 = pagi/siang/sore/malam) -->
+    <string name="s02_kiko_senang_0">Selamat pagi! ☀️ Kiko siap jaga matamu hari ini!</string>
+    <string name="s02_kiko_senang_1">Selamat siang! 🌤️ Ayo jaga jarak mata, ya!</string>
+    <string name="s02_kiko_senang_2">Selamat sore! 🌇 Kiko temani kamu jaga mata!</string>
+    <string name="s02_kiko_senang_3">Selamat malam! 🌙 Sudah waktunya istirahat, ya!</string>
+
+    <!-- SENANG_KACAMATA → tips jarak (%1$d = ambang aktif) -->
+    <string name="s02_kiko_kacamata_0">Jarak layar aman minimal %1$d cm ya! 👀</string>
+    <string name="s02_kiko_kacamata_1">Jaga jarak minimal %1$d cm supaya mata tidak cepat lelah! 👓</string>
+
+    <!-- BANGGA → pujian data (%1$d = streak hari) -->
+    <string name="s02_kiko_bangga_0">Hebat! Jarak rata-ratamu hari ini aman! 🏆</string>
+    <string name="s02_kiko_bangga_1">Streak-mu %1$d hari! 🔥 Pertahankan, ya!</string>
+    <string name="s02_kiko_bangga_2">Kamu jago jaga jarak, lanjutkan! ⭐</string>
+
+    <!-- FOKUS_PENGARIS → pengingat ukur jarak -->
+    <string name="s02_kiko_penggaris_0">Kiko ukur dulu ya, jangan terlalu dekat! 📏</string>
+    <string name="s02_kiko_penggaris_1">Mundur sedikit! Ukur jarak dulu sebelum lanjut 📐</string>
+
+    <!-- FOKUS → tips postur -->
+    <string name="s02_kiko_fokus_0">Duduk tegak, jangan terlalu menunduk! 👍</string>
+    <string name="s02_kiko_fokus_1">Perbaiki posisi duduk ya, mata kamu penting! 🪑</string>
+
+    <!-- KAGET → fakta seru 20-20-20 -->
+    <string name="s02_kiko_kaget_0">Tahukah kamu? Lihat jauh 20 detik bikin mata segar! 😮</string>
+    <string name="s02_kiko_kaget_1">Wah! Ingat aturan 20-20-20 saat istirahat, ya! ⏳</string>
+
+    <!-- NGANTUK → istirahat/malam -->
+    <string name="s02_kiko_ngantuk_0">Hoaam… sudah malam, istirahatkan matamu ya 😴</string>
+    <string name="s02_kiko_ngantuk_1">Mata sudah lelah? Ambil jeda sebentar dulu 💤</string>
+
+    <!-- NETRAL → ajakan -->
+    <string name="s02_kiko_netral_0">Yuk mulai pantau bareng Kiko!</string>
+    <string name="s02_kiko_netral_1">Ayo jaga jarak mata mulai sekarang!</string>
 
     <!-- 03 Pantau Jarak Live -->
     <string name="s03_title">Pantau Jarak</string>
@@ -30,6 +72,7 @@
     <string name="s03_distance_caption">jarak mata ke layar</string>
     <string name="s03_status_pill">Jarakmu sudah pas! 👍</string>
     <string name="s03_time_label">Waktu bermain</string>
+    <string name="s03_status_label">Status pemantauan</string>
     <string name="s03_time_value">12:45</string>
 
     <!-- 05 Istirahat 20-20-20 -->
@@ -59,8 +102,8 @@
     </string-array>
     <string name="s06_stat_distance">Jarak rata-rata</string>
     <string name="s06_stat_duration">Durasi aman</string>
-    <string name="s06_value_distance">52 cm</string>
-    <string name="s06_value_duration">85 menit</string>
+    <string name="s06_value_distance">0 cm</string>
+    <string name="s06_value_duration">0 menit</string>
     <string name="s06_status_aman">Aman</string>
     <string name="s06_health_title">Mata kamu sehat!</string>
     <string name="s06_health_body">80% waktumu hari ini ada di jarak \naman. Hebat, pertahankan!</string>

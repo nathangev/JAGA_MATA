@@ -10,8 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.jagamata.app.ui.theme.Background
-import com.jagamata.app.ui.theme.InkSoft
 
 /**
  * Placeholder untuk frame desain yang belum punya padanan di kode.
@@ -23,14 +21,14 @@ fun DesignPlaceholder(title: String) {
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Background)
+                .background(MaterialTheme.colorScheme.background)
                 .padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = "Belum dibuat: $title",
             style = MaterialTheme.typography.titleLarge,
-            color = InkSoft,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

@@ -1,5 +1,6 @@
 package com.jagamata.app.ui.onboarding
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -36,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,16 +59,13 @@ import com.jagamata.app.ui.components.JagaCard
 import com.jagamata.app.ui.components.KikoExpression
 import com.jagamata.app.ui.components.KikoImage
 import com.jagamata.app.ui.parent.HeroSparkle
-import com.jagamata.app.ui.theme.Background
 import com.jagamata.app.ui.theme.BlueTintDeep
 import com.jagamata.app.ui.theme.Coral
-import com.jagamata.app.ui.theme.Ink
-import com.jagamata.app.ui.theme.InkSoft
 import com.jagamata.app.ui.theme.Mint
 import com.jagamata.app.ui.theme.Primary
 import com.jagamata.app.ui.theme.Sunny
-import com.jagamata.app.ui.theme.Surface
-import com.jagamata.app.ui.theme.SurfaceAlt
+import com.jagamata.app.ui.theme.readableContentOn
+import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -84,24 +83,37 @@ fun CalibrationScreen(
     onStart: () -> Unit,
     onRetry: () -> Unit,
     onNext: () -> Unit,
+    distanceCm: Float? = null,
+    onBack: () -> Unit = {},
+    focalReject: com.jagamata.app.ui.viewModel.CalibrationBounds.Reject? = null,
 ) {
+    // T6c: pesan ulangi bila hasil kalibrasi ditolak batas wajar.
+    val rejectMessage =
+        when (focalReject) {
+            com.jagamata.app.ui.viewModel.CalibrationBounds.Reject.OUT_OF_RANGE ->
+                stringResource(R.string.calib_focal_out_of_range)
+            com.jagamata.app.ui.viewModel.CalibrationBounds.Reject.DEVIATION ->
+                stringResource(R.string.calib_focal_deviation)
+            null -> null
+        }
     Column(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Background)
+                .background(MaterialTheme.colorScheme.background)
                 .statusBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding(),
     ) {
-        TitleRow()
+        TitleRow(onBack = onBack)
         Spacer(modifier = Modifier.height(14.dp))
-        CalibrationStageCard()
+        CalibrationStageCard(distanceCm = distanceCm)
         Spacer(modifier = Modifier.height(14.dp))
-        GaugeCard()
+        GaugeCard(distanceCm = distanceCm, isCalibrated = isCalibrated, rejectMessage = rejectMessage)
         Spacer(modifier = Modifier.height(18.dp))
         ProgressCard(
             faceHeightPx = faceHeightPx,
+            distanceCm = distanceCm,
             progress = progress,
             isCalibrated = isCalibrated,
             onStart = onStart,
@@ -114,18 +126,20 @@ fun CalibrationScreen(
 
 /** Judul H1 + kilau kuning + pill instruksi yang menempel tepi kanan. */
 @Composable
-private fun TitleRow() {
+private fun TitleRow(onBack: () -> Unit = {}) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, top = 11.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        com.jagamata.app.ui.parent.BackCircle(onBack = onBack)
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = stringResource(R.string.s12_title),
             style = MaterialTheme.typography.headlineMedium,
-            color = Ink,
+            color = MaterialTheme.colorScheme.onBackground,
         )
         HeroSparkle(
             color = Sunny,
@@ -151,20 +165,20 @@ private fun InstructionPill() {
             modifier =
                 Modifier
                     .size(8.dp)
-                    .background(Ink, CircleShape),
+                    .background(MaterialTheme.colorScheme.onSecondary, CircleShape),
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = stringResource(R.string.s12_pill),
             style = MaterialTheme.typography.labelSmall,
-            color = Ink,
+            color = MaterialTheme.colorScheme.onSecondary,
         )
     }
 }
 
 /** Kartu panggung biru #B7D2FF: penggaris, wajah–52 cm–HP, maskot. */
 @Composable
-private fun CalibrationStageCard() {
+private fun CalibrationStageCard(distanceCm: Float? = null) {
     Box(
         modifier =
             Modifier
@@ -176,14 +190,14 @@ private fun CalibrationStageCard() {
     ) {
         RulerHintPill()
         HeroSparkle(
-            color = Surface,
+            color = MaterialTheme.colorScheme.surface,
             side = 15.dp,
             modifier =
                 Modifier
                     .align(Alignment.TopStart)
                     .padding(start = 317.dp, top = 28.dp),
         )
-        MeasurementDial()
+        MeasurementDial(distanceCm = distanceCm)
         Box(
             modifier =
                 Modifier
@@ -217,28 +231,29 @@ private fun BoxScope.RulerHintPill() {
             Modifier
                 .align(Alignment.TopStart)
                 .padding(start = 12.dp, top = 12.dp)
-                .background(Surface, RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
                 .padding(start = 12.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = Icons.Outlined.PhotoCamera,
             contentDescription = null,
-            tint = Ink,
+            tint = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.size(16.dp),
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = stringResource(R.string.s12_ruler_hint),
             style = MaterialTheme.typography.labelSmall,
-            color = Ink,
+            color = MaterialTheme.colorScheme.onBackground,
         )
     }
 }
 
 /** Kotak putus-putus + wajah + garis titik-titik "52 cm" + ikon HP. */
 @Composable
-private fun BoxScope.MeasurementDial() {
+private fun BoxScope.MeasurementDial(distanceCm: Float? = null) {
+    val surfaceColor = MaterialTheme.colorScheme.surface
     Canvas(
         modifier =
             Modifier
@@ -247,7 +262,7 @@ private fun BoxScope.MeasurementDial() {
                 .size(96.dp),
     ) {
         drawRoundRect(
-            color = Surface,
+            color = surfaceColor,
             style =
                 Stroke(
                     width = 3.dp.toPx(),
@@ -263,13 +278,13 @@ private fun BoxScope.MeasurementDial() {
                 .offset(x = 44.dp, y = 74.dp)
                 .size(60.dp)
                 .clip(CircleShape)
-                .background(Surface),
+                .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = Icons.Outlined.SentimentSatisfiedAlt,
             contentDescription = null,
-            tint = Ink,
+            tint = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.size(36.dp),
         )
     }
@@ -303,13 +318,16 @@ private fun BoxScope.MeasurementDial() {
                 .offset(x = 150.dp, y = 89.dp)
                 .size(width = 61.dp, height = 26.dp)
                 .clip(RoundedCornerShape(13.dp))
-                .background(Surface),
+                .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center,
     ) {
+        val distText =
+            distanceCm?.let { String.format(Locale.US, "%.0f cm", it) }
+                ?: stringResource(R.string.s12_distance)
         Text(
-            text = stringResource(R.string.s12_distance),
+            text = distText,
             style = MaterialTheme.typography.bodySmall,
-            color = Ink,
+            color = MaterialTheme.colorScheme.onBackground,
         )
     }
     Box(
@@ -319,13 +337,13 @@ private fun BoxScope.MeasurementDial() {
                 .offset(x = 248.dp, y = 76.dp)
                 .size(56.dp)
                 .clip(CircleShape)
-                .background(Surface),
+                .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = Icons.Outlined.Smartphone,
             contentDescription = null,
-            tint = Ink,
+            tint = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.size(24.dp),
         )
     }
@@ -333,7 +351,21 @@ private fun BoxScope.MeasurementDial() {
 
 /** Kartu gauge: busur 3 segmen + "Target 30 cm" + banner stabil + langkah. */
 @Composable
-private fun GaugeCard() {
+private fun GaugeCard(
+    distanceCm: Float? = null,
+    isCalibrated: Boolean = false,
+    rejectMessage: String? = null,
+) {
+    val displayDist =
+        distanceCm?.let { String.format(Locale.US, "%.0f cm", it) }
+            ?: stringResource(R.string.s12_target)
+    val displaySub =
+        if (distanceCm != null) {
+            stringResource(R.string.hc_calib_target_sub)
+        } else {
+            stringResource(R.string.s12_target_sub)
+        }
+
     JagaCard(contentPadding = PaddingValues(0.dp)) {
         Box(
             modifier =
@@ -341,20 +373,20 @@ private fun GaugeCard() {
                     .fillMaxWidth()
                     .height(146.dp),
         ) {
-            GaugeCanvas()
+            GaugeCanvas(distanceCm = distanceCm)
             Text(
-                text = stringResource(R.string.s12_target),
+                text = displayDist,
                 style = MaterialTheme.typography.headlineMedium,
-                color = Ink,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier =
                     Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 86.dp),
             )
             Text(
-                text = stringResource(R.string.s12_target_sub),
+                text = displaySub,
                 style = MaterialTheme.typography.bodySmall,
-                color = Ink,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier =
                     Modifier
                         .align(Alignment.TopCenter)
@@ -362,7 +394,7 @@ private fun GaugeCard() {
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
-        StableBanner()
+        StableBanner(isCalibrated = isCalibrated, rejectMessage = rejectMessage)
         Spacer(modifier = Modifier.height(10.dp))
         StepRow()
         Spacer(modifier = Modifier.height(12.dp))
@@ -382,7 +414,13 @@ private const val GAUGE_MAX_CM = 65f
  * 253°–287°, mint 300°–360° (sudut Android, celah 13° antar segmen).
  */
 @Composable
-private fun GaugeCanvas() {
+private fun GaugeCanvas(distanceCm: Float? = null) {
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val inkStroke = MaterialTheme.colorScheme.onBackground
+    val animatedDist by animateFloatAsState(
+        targetValue = distanceCm ?: 30f,
+        label = "calibKnob",
+    )
     Canvas(modifier = Modifier.fillMaxSize()) {
         val stroke = Stroke(width = 18.dp.toPx(), cap = StrokeCap.Round)
         val diameter = 200.dp.toPx()
@@ -418,14 +456,14 @@ private fun GaugeCanvas() {
         )
         val knobCenter =
             gaugeKnobPosition(
-                distanceCm = DUMMY_DISTANCE_CM,
+                distanceCm = animatedDist,
                 center = center,
                 radiusPx = 100.dp.toPx(),
             )
-        drawCircle(color = Surface, radius = 13.dp.toPx(), center = knobCenter)
+        drawCircle(color = surfaceColor, radius = 12.dp.toPx(), center = knobCenter)
         drawCircle(
-            color = Ink,
-            radius = 11.dp.toPx(),
+            color = inkStroke,
+            radius = 14.dp.toPx(),
             center = knobCenter,
             style = Stroke(width = 4.dp.toPx()),
         )
@@ -433,7 +471,17 @@ private fun GaugeCanvas() {
 }
 
 @Composable
-private fun StableBanner() {
+private fun StableBanner(
+    isCalibrated: Boolean = false,
+    rejectMessage: String? = null,
+) {
+    val (text, bg) =
+        when {
+            // T6c: hasil ditolak batas wajar — minta ulangi.
+            rejectMessage != null -> rejectMessage to Coral
+            isCalibrated -> stringResource(R.string.s12_stable) to Mint
+            else -> stringResource(R.string.hc_calib_hold_stable) to MaterialTheme.colorScheme.surfaceVariant
+        }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
@@ -441,21 +489,21 @@ private fun StableBanner() {
         Row(
             modifier =
                 Modifier
-                    .background(Mint, RoundedCornerShape(17.dp))
+                    .background(bg, RoundedCornerShape(17.dp))
                     .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = Icons.Filled.Check,
                 contentDescription = null,
-                tint = Ink,
+                tint = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(16.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = stringResource(R.string.s12_stable),
+                text = text,
                 style = MaterialTheme.typography.bodySmall,
-                color = Ink,
+                color = MaterialTheme.colorScheme.onBackground,
             )
         }
     }
@@ -473,7 +521,7 @@ private fun StepRow() {
     ) {
         StepCircle(
             size = 40.dp,
-            containerColor = SurfaceAlt,
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
             icon = Icons.Outlined.SentimentSatisfiedAlt,
             iconSize = 22.dp,
         )
@@ -487,7 +535,7 @@ private fun StepRow() {
         DottedConnector(modifier = Modifier.weight(1f))
         StepCircle(
             size = 40.dp,
-            containerColor = SurfaceAlt,
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
             icon = Icons.Outlined.Smartphone,
             iconSize = 20.dp,
         )
@@ -503,6 +551,7 @@ private fun ProgressCard(
     onStart: () -> Unit,
     onRetry: () -> Unit,
     onNext: () -> Unit,
+    distanceCm: Float? = null,
 ) {
     val percent = (progress.coerceIn(0f, 1f) * 100f).toInt()
     JagaCard(
@@ -520,13 +569,13 @@ private fun ProgressCard(
                         Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(SurfaceAlt),
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Schedule,
                         contentDescription = null,
-                        tint = Ink,
+                        tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.size(22.dp),
                     )
                 }
@@ -535,21 +584,31 @@ private fun ProgressCard(
                     Text(
                         text = stringResource(R.string.calib_progress),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Ink,
+                        color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = "$percent%",
+                        text = stringResource(R.string.hc_percent_int, percent),
                         style = MaterialTheme.typography.displayMedium,
-                        color = Ink,
+                        color = MaterialTheme.colorScheme.onBackground,
                     )
                     if (faceHeightPx != null) {
+                        val distInfo =
+                            if (distanceCm != null) stringResource(R.string.hc_calib_distance_suffix, distanceCm) else ""
                         Text(
                             text =
-                                stringResource(R.string.calib_face_height) +
-                                    ": " +
-                                    "%.0f px".format(faceHeightPx),
+                                stringResource(
+                                    R.string.hc_calib_face_height_px,
+                                    stringResource(R.string.calib_face_height),
+                                    faceHeightPx,
+                                ) + distInfo,
                             style = MaterialTheme.typography.bodySmall,
-                            color = InkSoft,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.hc_calib_point_camera),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -597,14 +656,14 @@ private fun ActionCircle(
             Modifier
                 .size(52.dp)
                 .clip(CircleShape)
-                .background(Ink)
+                .background(MaterialTheme.colorScheme.onBackground)
                 .clickable(onClick = action),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = Surface,
+            tint = MaterialTheme.colorScheme.surface,
             modifier = Modifier.size(22.dp),
         )
     }
@@ -628,7 +687,7 @@ private fun StepCircle(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Ink,
+            tint = readableContentOn(containerColor),
             modifier = Modifier.size(iconSize),
         )
     }
